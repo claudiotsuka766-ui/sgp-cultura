@@ -2,9 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { Erro } from '../components/Aviso';
+import { useLayout } from '../aparencia';
 
 export function Login() {
   const { usuario, entrar } = useAuth();
+  const { layout } = useLayout();
+  const t = layout?.textos;
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -21,8 +24,9 @@ export function Login() {
   return (
     <div className="login">
       <section className="login__intro">
-        <h1>Acompanhamento de processos administrativos</h1>
-        <p>Contratos, notas fiscais e saldos da Secretaria da Cultura em um só lugar. Os processos entram em alerta três meses antes do fim da vigência.</p>
+        <p className="login__marca">{t?.nome_sistema}{t?.subtitulo ? ` · ${t.subtitulo}` : ''}</p>
+        <h1>{t?.login_titulo ?? 'Acompanhamento de processos administrativos'}</h1>
+        {t?.login_texto && <p>{t.login_texto}</p>}
         <div className="login__regua" aria-hidden="true">
           <span className="vig__percorrido" style={{ width: '62%' }} />
           <span className="vig__janela" style={{ left: '75%', width: '25%' }} />

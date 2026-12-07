@@ -11,7 +11,9 @@ import { ProcessoDetalhe } from './pages/ProcessoDetalhe';
 import { Notas } from './pages/Notas';
 import { Unidades } from './pages/Unidades';
 import { Usuarios } from './pages/Usuarios';
-import { Senha } from './pages/Senha';
+import { MinhaConta } from './pages/MinhaConta';
+import { Configuracoes } from './pages/Configuracoes';
+import { LayoutProvider } from './aparencia';
 import './estilo.css';
 
 function Protegido({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
@@ -24,6 +26,7 @@ function Protegido({ children, admin = false }: { children: React.ReactNode; adm
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
+    <LayoutProvider>
     <AuthProvider>
       <BrowserRouter>
         <Routes>
@@ -37,11 +40,13 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="notas" element={<Notas />} />
             <Route path="unidades" element={<Unidades />} />
             <Route path="usuarios" element={<Protegido admin><Usuarios /></Protegido>} />
-            <Route path="senha" element={<Senha />} />
+            <Route path="conta" element={<MinhaConta />} />
+            <Route path="configuracoes" element={<Protegido admin><Configuracoes /></Protegido>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+    </LayoutProvider>
   </React.StrictMode>,
 );

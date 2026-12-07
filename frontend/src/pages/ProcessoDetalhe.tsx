@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type Nota, type Processo } from '../api';
 import { data, mes, moeda, NATUREZA, prazo } from '../formato';
@@ -8,6 +8,9 @@ import { Erro } from '../components/Aviso';
 import { NotaForm } from './NotaForm';
 import { GraficoMensal, type PontoMes } from '../components/GraficoMensal';
 import { nivel } from '../components/Execucao';
+import { useLayout } from '../aparencia';
+import { useAuth } from '../auth';
+import type { SecaoProcesso } from '../api';
 
 /** Meses de competência do processo (até 12, terminando no mês atual ou no fim da vigência). */
 function mesesDoProcesso(p: Processo): PontoMes[] {
@@ -32,6 +35,8 @@ export function ProcessoDetalhe() {
   const [p, setP] = useState<Processo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [editando, setEditando] = useState<Nota | null>(null);
+  const { layout } = useLayout();
+  const admin = useAuth().usuario?.perfil === 'admin';
 
   const carregar = useCallback(() => { api<Processo>(`/processos/${id}`).then(setP).catch((e) => setErro(e.message)); }, [id]);
   useEffect(carregar, [carregar]);
@@ -51,32 +56,13 @@ export function ProcessoDetalhe() {
   const meses = mesesDoProcesso(p);
   const naturezas = (['servico', 'material', 'permanente'] as const).filter((k) => p[k] > 0);
 
-  return (
-    <>
-      <header className="cabeca">
-        <div>
-          <p className="volta"><Link to="/processos">Processos</Link></p>
-          <h1>{p.numero_processo} <Selo s={p.situacao} /></h1>
-          <p className="sub">{p.objeto}</p>
-        </div>
-        <div className="acoes">
-          <Link className="btn btn--sec" to={`/processos/${p.id}/editar`}>Editar</Link>
-          <button className="btn btn--perigo" onClick={excluir}>Excluir</button>
-        </div>
-      </header>
-
-      {p.situacao !== 'vigente' && (
-        <p className={`faixa faixa--${p.situacao}`}>
-          {p.situacao === 'renovar'
-            ? `A vigência termina em ${data(p.vigencia_fim)} (${prazo(p.dias_restantes)}). Inicie a renovação do contrato.`
-            : `A vigência terminou em ${data(p.vigencia_fim)}. Novas notas exigem contrato renovado.`}
-        </p>
-      )}
-
+  const secoes: Record<SecaoProcesso, React.ReactNode> = {
+    vigencia: (
       <section className="bloco">
         <Vigencia inicio={p.vigencia_inicio} fim={p.vigencia_fim} situacao={p.situacao} />
       </section>
-
+    ),
+    valores: (
       <section className="numeros">
         <div><span>Valor do processo</span><strong>{moeda(p.valor_processo)}</strong>
           <small>Secretaria {moeda(p.valor_secretaria)}, fundo {moeda(p.valor_fundo)}</small></div>
@@ -85,7 +71,8 @@ export function ProcessoDetalhe() {
           <span className={`medidor medidor--${nivel(execucao)}`} role="img" aria-label={`${execucao.toFixed(1)}% executado`}><span style={{ width: `${Math.min(100, execucao)}%` }} /></span>
           <small>{execucao.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% executado</small></div>
       </section>
-
+    ),
+    dados: (
       <section className="bloco detalhes">
         <dl>
           <div><dt>Responsável</dt><dd>{p.responsavel}</dd></div>
@@ -97,14 +84,16 @@ export function ProcessoDetalhe() {
           ))}
         </dl>
       </section>
-
+    ),
+    grafico: (<>
       {p.notas!.length > 0 && meses.length > 1 && (
         <section className="bloco">
           <h2>Pagamentos por mês de competência</h2>
           <GraficoMensal dados={meses} rotulo={`Pagamentos do processo ${p.numero_processo} por mês de competência`} />
         </section>
       )}
-
+    </>),
+    notas: (
       <section className="bloco">
         <h2>Notas fiscais</h2>
         {editando
@@ -122,7 +111,7 @@ export function ProcessoDetalhe() {
                     <td>{NATUREZA[n.tipo_natureza]}</td><td className="num">{moeda(n.valor_nota)}</td>
                     <td className="acoes-linha">
                       <button className="link" onClick={() => setEditando(n)}>Editar</button>
-                      <button className="link perigo" onClick={() => excluirNota(n)}>Excluir</button>
+                      {admin && <button className="link perigo" onClick={() => excluirNota(n)}>Excluir</button>}
                     </td>
                   </tr>
                 ))}
@@ -131,6 +120,33 @@ export function ProcessoDetalhe() {
           </div>
         )}
       </section>
+    ),
+  };
+  const ordem = layout?.ordem_processo ?? (['vigencia', 'valores', 'dados', 'grafico', 'notas'] as SecaoProcesso[]);
+
+  return (
+    <>
+      <header className="cabeca">
+        <div>
+          <p className="volta"><Link to="/processos">Processos</Link></p>
+          <h1>{p.numero_processo} <Selo s={p.situacao} /></h1>
+          <p className="sub">{p.objeto}</p>
+        </div>
+        <div className="acoes">
+          <Link className="btn btn--sec" to={`/processos/${p.id}/editar`}>Editar</Link>
+          {admin && <button className="btn btn--perigo" onClick={excluir}>Excluir</button>}
+        </div>
+      </header>
+
+      {p.situacao !== 'vigente' && (
+        <p className={`faixa faixa--${p.situacao}`}>
+          {p.situacao === 'renovar'
+            ? `A vigência termina em ${data(p.vigencia_fim)} (${prazo(p.dias_restantes)}). Inicie a renovação do contrato.`
+            : `A vigência terminou em ${data(p.vigencia_fim)}. Novas notas exigem contrato renovado.`}
+        </p>
+      )}
+
+      {ordem.map((sec) => <React.Fragment key={sec}>{secoes[sec]}</React.Fragment>)}
     </>
   );
 }

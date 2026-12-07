@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type Painel as TPainel } from '../api';
 import { moeda, prazo } from '../formato';
@@ -8,10 +8,13 @@ import { Erro } from '../components/Aviso';
 import { GraficoMensal } from '../components/GraficoMensal';
 import { Execucao, nivel } from '../components/Execucao';
 import { Situacoes } from '../components/Situacoes';
+import { useLayout } from '../aparencia';
+import type { SecaoPainel } from '../api';
 
 export function Painel() {
   const [p, setP] = useState<TPainel | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const { layout } = useLayout();
   useEffect(() => { api<TPainel>('/painel').then(setP).catch((e) => setErro(e.message)); }, []);
 
   if (erro) return <Erro msg={erro} />;
@@ -21,15 +24,8 @@ export function Painel() {
   const usado = resumo.valor_total ? (resumo.total_pago / resumo.valor_total) * 100 : 0;
   const pago12 = p.por_mes.reduce((s, m) => s + m.total, 0);
 
-  return (
-    <>
-      <header className="cabeca">
-        <h1>{pendentes === 0 ? 'Nenhum contrato precisa de renovação agora'
-          : `${pendentes} ${pendentes === 1 ? 'contrato pede' : 'contratos pedem'} atenção para renovação`}</h1>
-        <Link className="btn" to="/processos/novo">Cadastrar processo</Link>
-      </header>
-
-      {/* Faixa de indicadores: o que o gestor confere primeiro */}
+  const secoes: Record<SecaoPainel, React.ReactNode> = {
+    indicadores: (
       <section className="numeros">
         <div><span>Processos</span><strong>{resumo.total}</strong>
           <Situacoes vigentes={resumo.vigentes} renovar={resumo.a_renovar} vencidos={resumo.vencidos} /></div>
@@ -39,7 +35,8 @@ export function Painel() {
           <small>{usado.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% do valor contratado</small></div>
         <div><span>Saldo disponível</span><strong>{moeda(resumo.saldo)}</strong></div>
       </section>
-
+    ),
+    renovacao: (<>
       {pendentes > 0 && (
         <section className="bloco">
           <div className="bloco__cabeca">
@@ -64,18 +61,35 @@ export function Painel() {
           </ul>
         </section>
       )}
-
-      <div className="duas-colunas">
+    </>),
+    pagamentos: (
         <section className="bloco">
           <h2>{pago12 > 0 ? `${moeda(pago12)} pagos nos últimos 12 meses` : 'Nenhum pagamento nos últimos 12 meses'}</h2>
           <p className="sub-bloco">Total das notas fiscais por mês de competência</p>
           <GraficoMensal dados={p.por_mes} rotulo="Total pago em notas fiscais por mês de competência, últimos 12 meses" />
         </section>
+    ),
+    execucao: (
         <section className="bloco">
           <h2>Execução dos contratos</h2>
           <p className="sub-bloco">Quanto do valor de cada processo já foi pago</p>
           {p.por_processo.length === 0 ? <p className="vazio">Nenhum processo em vigência.</p> : <Execucao itens={p.por_processo} />}
         </section>
+    ),
+  };
+  const ordem = (layout?.ordem_painel ?? (['indicadores', 'renovacao', 'pagamentos', 'execucao'] as SecaoPainel[]))
+    .filter((x) => !layout?.ocultar_painel.includes(x) && (x !== 'renovacao' || pendentes > 0));
+
+  return (
+    <>
+      <header className="cabeca">
+        <h1>{pendentes === 0 ? 'Nenhum contrato precisa de renovação agora'
+          : `${pendentes} ${pendentes === 1 ? 'contrato pede' : 'contratos pedem'} atenção para renovação`}</h1>
+        <Link className="btn" to="/processos/novo">Cadastrar processo</Link>
+      </header>
+
+      <div className="painel-grade">
+        {ordem.map((sec) => <div key={sec} className={`painel-grade__item painel-grade__item--${sec}`}>{secoes[sec]}</div>)}
       </div>
     </>
   );

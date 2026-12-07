@@ -1,7 +1,19 @@
 export type Situacao = 'vigente' | 'renovar' | 'vencido';
 export type Natureza = 'servico' | 'material' | 'permanente';
 
-export interface Usuario { id: number; nome: string; email: string; perfil: 'admin' | 'usuario'; ativo?: boolean; criado_em?: string }
+export interface Preferencias { tema?: 'sistema' | 'claro' | 'escuro'; cores?: { principal?: string; lateral?: string; fundo?: string } }
+export interface Usuario { id: number; nome: string; email: string; perfil: 'admin' | 'usuario'; ativo?: boolean; criado_em?: string; preferencias?: Preferencias }
+
+export type SecaoPainel = 'indicadores' | 'renovacao' | 'pagamentos' | 'execucao';
+export type SecaoProcesso = 'vigencia' | 'valores' | 'dados' | 'grafico' | 'notas';
+export interface Layout {
+  textos: { nome_sistema: string; subtitulo: string; login_titulo: string; login_texto: string };
+  formato: { fonte: string; tamanho: number; peso_titulos: number; caixa_titulos: 'normal' | 'maiusculas' };
+  ordem_painel: SecaoPainel[];
+  ocultar_painel: SecaoPainel[];
+  ordem_processo: SecaoProcesso[];
+  fontes?: string[];
+}
 export interface Unidade { id: number; codigo: string; nome: string; valor: number; comprometido?: number; disponivel?: number; qtd_processos?: number }
 export interface Nota {
   id: number; numero_nota: string; valor_nota: number; mes_competencia: string; mes_referencia: string;

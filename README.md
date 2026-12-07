@@ -45,7 +45,8 @@ Login inicial: `admin@cultura.gov.br` / `admin123` (definido no `.env`). **Troqu
 | `processos` | número do processo, vigência (início/fim), objeto, responsável, fiscal, valor do processo, valor da secretaria, valor do fundo, empenho, serviço, material, permanente, unidade gestora |
 | `notas_fiscais` | nº nota fiscal, valor nota, mês competência, mês referência, processo, tipo de natureza |
 | `unidades_gestoras` | unidade gestora (código), nome UG, valor |
-| `usuarios` | nome, e-mail, senha (bcrypt), perfil (admin/usuário), ativo |
+| `usuarios` | nome, e-mail, senha (bcrypt), perfil (admin/usuário), ativo, preferências de aparência |
+| `configuracoes` | configurações gerais do administrador (textos, fonte, ordem das seções) |
 
 A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias restantes e a situação:
 `vigente`, `renovar` (fim da vigência em até 3 meses) ou `vencido`.
@@ -55,7 +56,16 @@ A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias 
 - Nota fiscal não pode exceder o saldo do processo nem o saldo da natureza (quando a natureza tem valor distribuído).
 - Secretaria + fundo e serviço + material + permanente não podem passar do valor do processo.
 - O valor do processo não pode ser reduzido abaixo do total já pago.
-- Só administradores criam/desativam usuários; o login usa JWT (8 h).
+- O login usa JWT (8 h); perfil e acesso são conferidos no banco a cada requisição, então uma mudança feita pelo administrador vale na hora.
+
+## Perfis e personalização
+
+| Quem | O que pode fazer |
+|---|---|
+| **Administrador (gerente)** | Tudo o que o usuário faz, e ainda: criar usuários; corrigir nome, e-mail, perfil e acesso de qualquer um; redefinir a senha de qualquer usuário; excluir processos, notas e unidades gestoras; em **Configurações**, mudar os textos do sistema e do login, a fonte, o tamanho do texto, o peso e a caixa dos títulos, e a ordem (e visibilidade) das seções do painel e da página do processo. Vale para todos. |
+| **Usuário** | Cadastrar e editar processos, notas e unidades gestoras; em **Minha conta**, escolher o tema (claro, escuro ou do sistema) e as cores do layout (principal, barra lateral e fundo), que valem só para ele, e trocar a própria senha. |
+
+As cores escolhidas são ajustadas automaticamente para manter o texto legível (contraste mínimo de 4,5:1).
 
 ## API (prefixo `/api`, exige `Authorization: Bearer <token>` exceto login)
 
@@ -64,8 +74,12 @@ A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias 
 | POST | `/auth/login` | entrar |
 | GET | `/auth/me` | usuário atual |
 | GET/POST | `/auth/usuarios` | listar / criar usuário (admin) |
-| PATCH | `/auth/usuarios/:id` | ativar/desativar (admin) |
 | POST | `/auth/senha` | trocar a própria senha |
+| PUT | `/auth/preferencias` | tema e cores do próprio usuário |
+| PUT | `/auth/usuarios/:id` | corrigir nome, e-mail, perfil e acesso (admin) |
+| POST | `/auth/usuarios/:id/senha` | redefinir a senha de um usuário (admin) |
+| GET | `/config` | textos, fonte e ordem das seções (público) |
+| PUT/DELETE | `/config` | salvar / restaurar padrão (admin) |
 | GET/POST | `/processos` | listar (`?busca=&situacao=`) / criar |
 | GET/PUT/DELETE | `/processos/:id` | detalhe com notas / editar / excluir |
 | GET/POST | `/notas` | listar (`?processo_id=&mes_competencia=`) / lançar |

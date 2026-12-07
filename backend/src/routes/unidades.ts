@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
+import { somenteAdmin } from '../middleware/auth.js';
 import { ErroHttp } from '../middleware/erros.js';
 
 export const unidades = Router();
@@ -37,7 +38,7 @@ unidades.put('/:id', async (req, res) => {
   res.json(rows[0]);
 });
 
-unidades.delete('/:id', async (req, res) => {
+unidades.delete('/:id', somenteAdmin, async (req, res) => {
   const { rowCount } = await pool.query('DELETE FROM unidades_gestoras WHERE id=$1', [req.params.id]);
   if (!rowCount) throw new ErroHttp(404, 'Unidade gestora não encontrada.');
   res.status(204).end();

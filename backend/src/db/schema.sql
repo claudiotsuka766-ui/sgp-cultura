@@ -81,3 +81,14 @@ LEFT JOIN (
     COUNT(*) AS qtd_notas
   FROM notas_fiscais GROUP BY processo_id
 ) n ON n.processo_id = p.id;
+
+-- Preferências pessoais de aparência (tema e cores escolhidas pelo usuário)
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+-- Configurações gerais definidas pelo administrador (textos, fonte, ordem das seções)
+CREATE TABLE IF NOT EXISTS configuracoes (
+  chave           TEXT PRIMARY KEY,
+  valor           JSONB NOT NULL,
+  atualizado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  atualizado_por  INTEGER REFERENCES usuarios(id) ON DELETE SET NULL
+);

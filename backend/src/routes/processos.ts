@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
+import { somenteAdmin } from '../middleware/auth.js';
 import { ErroHttp } from '../middleware/erros.js';
 
 export const processos = Router();
@@ -80,7 +81,7 @@ processos.put('/:id', async (req, res) => {
   res.json({ id: Number(req.params.id) });
 });
 
-processos.delete('/:id', async (req, res) => {
+processos.delete('/:id', somenteAdmin, async (req, res) => {
   const { rowCount } = await pool.query('DELETE FROM processos WHERE id=$1', [req.params.id]);
   if (!rowCount) throw new ErroHttp(404, 'Processo não encontrado.');
   res.status(204).end();

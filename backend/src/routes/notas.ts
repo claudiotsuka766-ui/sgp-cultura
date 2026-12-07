@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
+import { somenteAdmin } from '../middleware/auth.js';
 import { ErroHttp } from '../middleware/erros.js';
 
 export const notas = Router();
@@ -87,7 +88,7 @@ notas.put('/:id', async (req, res) => {
   res.json(nota);
 });
 
-notas.delete('/:id', async (req, res) => {
+notas.delete('/:id', somenteAdmin, async (req, res) => {
   const { rowCount } = await pool.query('DELETE FROM notas_fiscais WHERE id=$1', [req.params.id]);
   if (!rowCount) throw new ErroHttp(404, 'Nota fiscal não encontrada.');
   res.status(204).end();

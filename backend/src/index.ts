@@ -12,6 +12,7 @@ import { processos } from './routes/processos.js';
 import { notas } from './routes/notas.js';
 import { unidades } from './routes/unidades.js';
 import { painel } from './routes/painel.js';
+import { config } from './routes/config.js';
 
 const app = express();
 app.use(cors());
@@ -22,6 +23,7 @@ app.use('/api/processos', autenticar, processos);
 app.use('/api/notas', autenticar, notas);
 app.use('/api/unidades', autenticar, unidades);
 app.use('/api/painel', autenticar, painel);
+app.use('/api/config', config);
 app.use('/api', (_req, res) => { res.status(404).json({ erro: 'Rota não encontrada.' }); });
 
 // Em produção, serve o frontend compilado

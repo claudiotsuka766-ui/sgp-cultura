@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, type Unidade } from '../api';
 import { moeda } from '../formato';
 import { Erro } from '../components/Aviso';
+import { useAuth } from '../auth';
 
 const VAZIO = { codigo: '', nome: '', valor: '' };
 
 export function Unidades() {
+  const admin = useAuth().usuario?.perfil === 'admin';
   const [lista, setLista] = useState<Unidade[] | null>(null);
   const [f, setF] = useState(VAZIO);
   const [editId, setEditId] = useState<number | null>(null);
@@ -60,7 +62,7 @@ export function Unidades() {
                     <td className={`num ${(u.disponivel ?? 0) < 0 ? 'negativo' : ''}`}>{moeda(u.disponivel)}</td>
                     <td className="acoes-linha">
                       <button className="link" onClick={() => { setEditId(u.id); setF({ codigo: u.codigo, nome: u.nome, valor: String(u.valor) }); }}>Editar</button>
-                      <button className="link perigo" onClick={() => excluir(u)}>Excluir</button>
+                      {admin && <button className="link perigo" onClick={() => excluir(u)}>Excluir</button>}
                     </td>
                   </tr>
                 ))}
