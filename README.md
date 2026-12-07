@@ -5,7 +5,18 @@ alertar **3 meses antes do fim da vigência** para que o gestor faça a renovaç
 
 **Stack:** TypeScript em tudo — API Node/Express + PostgreSQL (`backend/`) e React + Vite (`frontend/`).
 
-## Como rodar
+## Instalação rápida para teste
+
+Descompacte o arquivo e dê dois cliques no instalador do seu sistema:
+
+- **Windows:** `INSTALAR-WINDOWS.bat`
+- **Mac/Linux:** `INSTALAR-MAC-LINUX.sh` (no terminal: `bash INSTALAR-MAC-LINUX.sh`)
+
+O instalador cria a pasta `SGP-Cultura-Teste` na área de trabalho, verifica o Node.js e o PostgreSQL
+(e oferece instalar o que faltar), cria o banco, compila e abre http://localhost:3333 no navegador.
+Para abrir de novo depois, use `INICIAR.bat` (Windows) ou `INICIAR.sh` dentro dessa pasta.
+
+## Como rodar manualmente
 
 Requisitos: Node 20+ e PostgreSQL 14+ (ou Docker).
 

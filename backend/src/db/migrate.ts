@@ -2,11 +2,26 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import bcrypt from 'bcryptjs';
+import pg from 'pg';
 import { pool } from './pool.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/** Cria o banco indicado em DATABASE_URL caso ainda não exista. */
+async function garantirBanco() {
+  try { await pool.query('SELECT 1'); return; } catch (e: any) { if (e.code !== '3D000') throw e; }
+  const url = new URL(process.env.DATABASE_URL!);
+  const nome = decodeURIComponent(url.pathname.slice(1));
+  url.pathname = '/postgres';
+  const admin = new pg.Client({ connectionString: url.toString() });
+  await admin.connect();
+  await admin.query(`CREATE DATABASE "${nome.replace(/"/g, '""')}"`);
+  await admin.end();
+  console.log(`Banco de dados "${nome}" criado.`);
+}
+
 export async function migrate() {
+  await garantirBanco();
   const sql = readFileSync(join(here, 'schema.sql'), 'utf8');
   await pool.query(sql);
 
