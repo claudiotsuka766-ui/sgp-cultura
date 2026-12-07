@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, type Processo, type Situacao } from '../api';
+import { data, moeda, prazo } from '../formato';
+import { Vigencia } from '../components/Vigencia';
+import { Selo } from '../components/Selo';
+import { Erro } from '../components/Aviso';
+
+export function Processos() {
+  const [lista, setLista] = useState<Processo[] | null>(null);
+  const [busca, setBusca] = useState('');
+  const [situacao, setSituacao] = useState<'' | Situacao>('');
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    const q = new URLSearchParams();
+    if (busca) q.set('busca', busca);
+    if (situacao) q.set('situacao', situacao);
+    const t = setTimeout(() => api<Processo[]>(`/processos?${q}`).then(setLista).catch((e) => setErro(e.message)), 200);
+    return () => clearTimeout(t);
+  }, [busca, situacao]);
+
+  return (
+    <>
+      <header className="cabeca">
+        <h1>Processos</h1>
+        <Link className="btn" to="/processos/novo">Cadastrar processo</Link>
+      </header>
+      <div className="filtros">
+        <input type="search" placeholder="Buscar por número, objeto ou responsável" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar processos" />
+        <select value={situacao} onChange={(e) => setSituacao(e.target.value as Situacao | '')} aria-label="Situação">
+          <option value="">Todas as situações</option>
+          <option value="vigente">Vigentes</option>
+          <option value="renovar">A renovar (até 3 meses)</option>
+          <option value="vencido">Vencidos</option>
+        </select>
+      </div>
+      <Erro msg={erro} />
+      {!lista ? <p className="carregando">Carregando…</p> : lista.length === 0 ? (
+        <p className="vazio">Nenhum processo encontrado. <Link to="/processos/novo">Cadastrar o primeiro processo</Link></p>
+      ) : (
+        <div className="tabela-rolagem">
+          <table className="tabela">
+            <thead><tr><th>Processo</th><th>Objeto</th><th>Vigência</th><th className="num">Valor</th><th className="num">Saldo</th><th>Situação</th></tr></thead>
+            <tbody>
+              {lista.map((p) => (
+                <tr key={p.id}>
+                  <td><Link to={`/processos/${p.id}`}><strong>{p.numero_processo}</strong></Link><br /><small>{p.responsavel}</small></td>
+                  <td className="objeto">{p.objeto}</td>
+                  <td className="col-vig"><Vigencia inicio={p.vigencia_inicio} fim={p.vigencia_fim} situacao={p.situacao} compacta />
+                    <small>até {data(p.vigencia_fim)}, {prazo(p.dias_restantes)}</small></td>
+                  <td className="num">{moeda(p.valor_processo)}</td>
+                  <td className="num">{moeda(p.saldo)}</td>
+                  <td><Selo s={p.situacao} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}

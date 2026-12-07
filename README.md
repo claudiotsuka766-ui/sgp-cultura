@@ -1,0 +1,63 @@
+# Acompanhamento de Processos Administrativos — Secretaria da Cultura
+
+Sistema para acompanhar processos/contratos, lançar notas fiscais que abatem o saldo e
+alertar **3 meses antes do fim da vigência** para que o gestor faça a renovação.
+
+**Stack:** TypeScript em tudo — API Node/Express + PostgreSQL (`backend/`) e React + Vite (`frontend/`).
+
+## Como rodar
+
+Requisitos: Node 20+ e PostgreSQL 14+ (ou Docker).
+
+```bash
+docker compose up -d                 # sobe o PostgreSQL (opcional, se já tiver um)
+cp backend/.env.example backend/.env # ajuste DATABASE_URL, JWT_SECRET e o admin inicial
+npm run install:all
+npm run migrate                      # cria tabelas, view e o usuário administrador
+```
+
+Desenvolvimento (dois terminais):
+
+```bash
+npm run dev:api   # API em http://localhost:3333
+npm run dev:web   # telas em http://localhost:5173
+```
+
+Produção: `npm run build && npm start` — a API passa a servir também as telas em http://localhost:3333.
+
+Login inicial: `admin@cultura.gov.br` / `admin123` (definido no `.env`). **Troque a senha no primeiro acesso** em "Minha senha".
+
+## Banco de dados (`backend/src/db/schema.sql`)
+
+| Tabela | Campos principais |
+|---|---|
+| `processos` | número do processo, vigência (início/fim), objeto, responsável, fiscal, valor do processo, valor da secretaria, valor do fundo, empenho, serviço, material, permanente, unidade gestora |
+| `notas_fiscais` | nº nota fiscal, valor nota, mês competência, mês referência, processo, tipo de natureza |
+| `unidades_gestoras` | unidade gestora (código), nome UG, valor |
+| `usuarios` | nome, e-mail, senha (bcrypt), perfil (admin/usuário), ativo |
+
+A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias restantes e a situação:
+`vigente`, `renovar` (fim da vigência em até 3 meses) ou `vencido`.
+
+## Regras de negócio
+
+- Nota fiscal não pode exceder o saldo do processo nem o saldo da natureza (quando a natureza tem valor distribuído).
+- Secretaria + fundo e serviço + material + permanente não podem passar do valor do processo.
+- O valor do processo não pode ser reduzido abaixo do total já pago.
+- Só administradores criam/desativam usuários; o login usa JWT (8 h).
+
+## API (prefixo `/api`, exige `Authorization: Bearer <token>` exceto login)
+
+| Método | Rota | |
+|---|---|---|
+| POST | `/auth/login` | entrar |
+| GET | `/auth/me` | usuário atual |
+| GET/POST | `/auth/usuarios` | listar / criar usuário (admin) |
+| PATCH | `/auth/usuarios/:id` | ativar/desativar (admin) |
+| POST | `/auth/senha` | trocar a própria senha |
+| GET/POST | `/processos` | listar (`?busca=&situacao=`) / criar |
+| GET/PUT/DELETE | `/processos/:id` | detalhe com notas / editar / excluir |
+| GET/POST | `/notas` | listar (`?processo_id=&mes_competencia=`) / lançar |
+| PUT/DELETE | `/notas/:id` | editar / excluir |
+| GET/POST | `/unidades` · PUT/DELETE `/unidades/:id` | unidades gestoras |
+| GET | `/painel` | resumo, processos a renovar e pagamentos por mês |
