@@ -16,8 +16,14 @@ function Executar($cmd) {
   if ($LASTEXITCODE -ne 0) { throw "Falhou: $cmd" }
 }
 
+trap { Falha ($_.Exception.Message + "`nO registro completo está em $log") }
+
 $origem  = Split-Path -Parent $PSScriptRoot
 $destino = Join-Path ([Environment]::GetFolderPath('Desktop')) 'SGP-Cultura-Teste'
+
+New-Item -ItemType Directory -Force -Path $destino | Out-Null
+$log = Join-Path $destino 'instalacao.log'
+try { Start-Transcript -Path $log -Force | Out-Null } catch { }
 
 Write-Host '==============================================================='
 Write-Host '  Acompanhamento de Processos - instalação de teste'
@@ -53,11 +59,16 @@ Write-Host "Node.js $(node -v) ok."
 Passo 'Verificando o PostgreSQL (porta 5432)'
 $senhaPadrao = $null
 if (-not (PortaAberta 5432)) {
+  $dockerOk = $false
   if (Get-Command docker -ErrorAction SilentlyContinue) {
-    Write-Host 'Subindo o PostgreSQL pelo Docker...'
-    Executar 'docker compose up -d'
-    $senhaPadrao = 'postgres'
-  } elseif (Get-Command winget -ErrorAction SilentlyContinue) {
+    cmd /c 'docker info >nul 2>&1'
+    if ($LASTEXITCODE -eq 0) {
+      Write-Host 'Subindo o PostgreSQL pelo Docker...'
+      cmd /c 'docker compose up -d'
+      if ($LASTEXITCODE -eq 0) { $dockerOk = $true; $senhaPadrao = 'postgres' }
+    } else { Write-Host 'Docker instalado mas não está aberto; seguindo sem ele.' -ForegroundColor Yellow }
+  }
+  if ($dockerOk) { } elseif (Get-Command winget -ErrorAction SilentlyContinue) {
     $r = Read-Host 'PostgreSQL não encontrado. Instalar o PostgreSQL 16 agora com a senha "postgres"? (S/N)'
     if ($r -notmatch '^[sS]') { Falha 'Instale o PostgreSQL em https://www.postgresql.org/download/windows/ e rode o instalador de novo.' }
     winget install -e --id PostgreSQL.PostgreSQL.16 --accept-package-agreements --accept-source-agreements `
