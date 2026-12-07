@@ -6,6 +6,25 @@ import { Vigencia } from '../components/Vigencia';
 import { Selo } from '../components/Selo';
 import { Erro } from '../components/Aviso';
 import { NotaForm } from './NotaForm';
+import { GraficoMensal, type PontoMes } from '../components/GraficoMensal';
+import { nivel } from '../components/Execucao';
+
+/** Meses de competência do processo (até 12, terminando no mês atual ou no fim da vigência). */
+function mesesDoProcesso(p: Processo): PontoMes[] {
+  const hoje = new Date().toISOString().slice(0, 7);
+  const fim = p.vigencia_fim.slice(0, 7) < hoje ? p.vigencia_fim.slice(0, 7) : hoje;
+  const ini = p.vigencia_inicio.slice(0, 7);
+  const lista: PontoMes[] = [];
+  let [a, m] = fim.split('-').map(Number);
+  for (let i = 0; i < 12; i++) {
+    const chave = `${a}-${String(m).padStart(2, '0')}`;
+    if (chave < ini) break;
+    const notas = p.notas!.filter((n) => n.mes_competencia === chave);
+    lista.unshift({ mes_competencia: chave, total: notas.reduce((s, n) => s + n.valor_nota, 0), qtd: notas.length });
+    if (--m === 0) { m = 12; a--; }
+  }
+  return lista;
+}
 
 export function ProcessoDetalhe() {
   const { id } = useParams();
@@ -28,6 +47,8 @@ export function ProcessoDetalhe() {
 
   if (!p) return erro ? <Erro msg={erro} /> : <p className="carregando">Carregando…</p>;
 
+  const execucao = p.valor_processo ? (p.total_pago / p.valor_processo) * 100 : 0;
+  const meses = mesesDoProcesso(p);
   const naturezas = (['servico', 'material', 'permanente'] as const).filter((k) => p[k] > 0);
 
   return (
@@ -61,7 +82,8 @@ export function ProcessoDetalhe() {
           <small>Secretaria {moeda(p.valor_secretaria)}, fundo {moeda(p.valor_fundo)}</small></div>
         <div><span>Pago em {p.qtd_notas} {p.qtd_notas === 1 ? 'nota' : 'notas'}</span><strong>{moeda(p.total_pago)}</strong></div>
         <div><span>Saldo</span><strong className={p.saldo <= 0 ? 'zerado' : ''}>{moeda(p.saldo)}</strong>
-          <div className="medidor"><span style={{ width: `${p.valor_processo ? (p.total_pago / p.valor_processo) * 100 : 0}%` }} /></div></div>
+          <span className={`medidor medidor--${nivel(execucao)}`} role="img" aria-label={`${execucao.toFixed(1)}% executado`}><span style={{ width: `${Math.min(100, execucao)}%` }} /></span>
+          <small>{execucao.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% executado</small></div>
       </section>
 
       <section className="bloco detalhes">
@@ -75,6 +97,13 @@ export function ProcessoDetalhe() {
           ))}
         </dl>
       </section>
+
+      {p.notas!.length > 0 && meses.length > 1 && (
+        <section className="bloco">
+          <h2>Pagamentos por mês de competência</h2>
+          <GraficoMensal dados={meses} rotulo={`Pagamentos do processo ${p.numero_processo} por mês de competência`} />
+        </section>
+      )}
 
       <section className="bloco">
         <h2>Notas fiscais</h2>

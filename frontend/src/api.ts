@@ -19,6 +19,7 @@ export interface Painel {
   resumo: { total: number; vigentes: number; a_renovar: number; vencidos: number; valor_total: number; total_pago: number; saldo: number };
   renovar: Processo[];
   por_mes: { mes_competencia: string; total: number; qtd: number }[];
+  por_processo: { id: number; numero_processo: string; objeto: string; valor_processo: number; total_pago: number; saldo: number; situacao: Situacao }[];
 }
 
 const CHAVE = 'sgp.token';

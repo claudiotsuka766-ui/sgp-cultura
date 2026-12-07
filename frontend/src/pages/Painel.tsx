@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type Painel as TPainel } from '../api';
-import { mes, moeda, prazo } from '../formato';
+import { moeda, prazo } from '../formato';
 import { Vigencia } from '../components/Vigencia';
 import { Selo } from '../components/Selo';
 import { Erro } from '../components/Aviso';
+import { GraficoMensal } from '../components/GraficoMensal';
+import { Execucao, nivel } from '../components/Execucao';
+import { Situacoes } from '../components/Situacoes';
 
 export function Painel() {
   const [p, setP] = useState<TPainel | null>(null);
@@ -15,8 +18,8 @@ export function Painel() {
   if (!p) return <p className="carregando">Carregando…</p>;
   const { resumo } = p;
   const pendentes = p.renovar.length;
-  const maxMes = Math.max(1, ...p.por_mes.map((m) => m.total));
   const usado = resumo.valor_total ? (resumo.total_pago / resumo.valor_total) * 100 : 0;
+  const pago12 = p.por_mes.reduce((s, m) => s + m.total, 0);
 
   return (
     <>
@@ -26,8 +29,23 @@ export function Painel() {
         <Link className="btn" to="/processos/novo">Cadastrar processo</Link>
       </header>
 
+      {/* Faixa de indicadores: o que o gestor confere primeiro */}
+      <section className="numeros">
+        <div><span>Processos</span><strong>{resumo.total}</strong>
+          <Situacoes vigentes={resumo.vigentes} renovar={resumo.a_renovar} vencidos={resumo.vencidos} /></div>
+        <div><span>Valor contratado</span><strong>{moeda(resumo.valor_total)}</strong></div>
+        <div><span>Pago em notas</span><strong>{moeda(resumo.total_pago)}</strong>
+          <span className={`medidor medidor--${nivel(usado)}`} role="img" aria-label={`${usado.toFixed(1)}% do valor contratado`}><span style={{ width: `${Math.min(100, usado)}%` }} /></span>
+          <small>{usado.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% do valor contratado</small></div>
+        <div><span>Saldo disponível</span><strong>{moeda(resumo.saldo)}</strong></div>
+      </section>
+
       {pendentes > 0 && (
         <section className="bloco">
+          <div className="bloco__cabeca">
+            <h2>Fila de renovação</h2>
+            <p className="legenda-regua"><i className="vig__amostra vig__amostra--percorrido" />vigência decorrida <i className="vig__amostra vig__amostra--janela" />últimos 3 meses</p>
+          </div>
           <ul className="fila">
             {p.renovar.map((x) => (
               <li key={x.id}>
@@ -47,28 +65,18 @@ export function Painel() {
         </section>
       )}
 
-      <section className="numeros">
-        <div><span>Processos cadastrados</span><strong>{resumo.total}</strong><small>{resumo.vigentes} {resumo.vigentes === 1 ? 'vigente' : 'vigentes'}, {resumo.a_renovar} a renovar, {resumo.vencidos} {resumo.vencidos === 1 ? 'vencido' : 'vencidos'}</small></div>
-        <div><span>Valor contratado</span><strong>{moeda(resumo.valor_total)}</strong></div>
-        <div><span>Pago em notas</span><strong>{moeda(resumo.total_pago)}</strong>
-          <div className="medidor" aria-label={`${usado.toFixed(1)}% executado`}><span style={{ width: `${usado}%` }} /></div></div>
-        <div><span>Saldo total</span><strong>{moeda(resumo.saldo)}</strong></div>
-      </section>
-
-      <section className="bloco">
-        <h2>Pagamentos por mês de competência</h2>
-        {p.por_mes.length === 0 ? <p className="vazio">Nenhuma nota lançada ainda. <Link to="/notas">Lançar nota fiscal</Link></p> : (
-          <ol className="barras">
-            {p.por_mes.map((m) => (
-              <li key={m.mes_competencia}>
-                <span className="barras__mes">{mes(m.mes_competencia)}</span>
-                <span className="barras__trilho"><span style={{ width: `${(m.total / maxMes) * 100}%` }} /></span>
-                <span className="barras__valor">{moeda(m.total)}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      <div className="duas-colunas">
+        <section className="bloco">
+          <h2>{pago12 > 0 ? `${moeda(pago12)} pagos nos últimos 12 meses` : 'Nenhum pagamento nos últimos 12 meses'}</h2>
+          <p className="sub-bloco">Total das notas fiscais por mês de competência</p>
+          <GraficoMensal dados={p.por_mes} rotulo="Total pago em notas fiscais por mês de competência, últimos 12 meses" />
+        </section>
+        <section className="bloco">
+          <h2>Execução dos contratos</h2>
+          <p className="sub-bloco">Quanto do valor de cada processo já foi pago</p>
+          {p.por_processo.length === 0 ? <p className="vazio">Nenhum processo em vigência.</p> : <Execucao itens={p.por_processo} />}
+        </section>
+      </div>
     </>
   );
 }
