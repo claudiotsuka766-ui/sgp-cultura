@@ -51,6 +51,12 @@ Login inicial: `admin@cultura.gov.br` / `admin123` (definido no `.env`). **Troqu
 A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias restantes e a situação:
 `vigente`, `renovar` (fim da vigência em até 3 meses) ou `vencido`.
 
+## Carga de processos
+
+- Na primeira vez que o sistema inicia, os processos de `backend/src/db/dados-iniciais.csv` são cadastrados automaticamente (só uma vez por banco).
+- Depois disso, o administrador pode importar novas planilhas CSV pelo botão **Importar planilha**, em Processos; um processo que já existe (mesmo número) é atualizado.
+- Colunas aceitas: numeroProcesso, vigencia (data final), objeto, responsavel, fiscal, valorProcesso, valor_secretaria, valor_fundo, empenho, servico, material, permanente. Os valores podem vir como "R$ 1.234,56" e as datas como dd/mm/aaaa.
+
 ## Regras de negócio
 
 - Nota fiscal não pode exceder o saldo do processo nem o saldo da natureza (quando a natureza tem valor distribuído).

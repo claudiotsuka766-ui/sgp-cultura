@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import bcrypt from 'bcryptjs';
@@ -34,6 +34,17 @@ export async function migrate() {
       ['Administrador', email, await bcrypt.hash(senha, 10)],
     );
     console.log(`Usuário administrador criado: ${email}`);
+  }
+
+  // Carga inicial da planilha de processos (uma única vez por banco)
+  const carga = await pool.query(`SELECT 1 FROM configuracoes WHERE chave = 'carga_inicial'`);
+  const arquivo = join(here, 'dados-iniciais.csv');
+  if (!carga.rowCount && existsSync(arquivo)) {
+    const { importarProcessos } = await import('../importacao.js');
+    const r = await importarProcessos(readFileSync(arquivo, 'utf8'));
+    await pool.query(`INSERT INTO configuracoes (chave, valor) VALUES ('carga_inicial', $1) ON CONFLICT (chave) DO NOTHING`, [JSON.stringify(r)]);
+    console.log(`Carga inicial: ${r.inseridos} processos cadastrados, ${r.atualizados} atualizados, ${r.erros.length} com erro.`);
+    for (const e of r.erros) console.warn(`  Linha ${e.linha} (${e.processo}): ${e.motivo}`);
   }
 }
 
