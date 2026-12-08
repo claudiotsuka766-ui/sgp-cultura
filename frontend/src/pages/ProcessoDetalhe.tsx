@@ -16,7 +16,7 @@ import type { SecaoProcesso } from '../api';
 function mesesDoProcesso(p: Processo): PontoMes[] {
   const hoje = new Date().toISOString().slice(0, 7);
   const fim = p.vigencia_fim.slice(0, 7) < hoje ? p.vigencia_fim.slice(0, 7) : hoje;
-  const ini = p.vigencia_inicio.slice(0, 7);
+  const ini = p.vigencia_inicio?.slice(0, 7) ?? '0000-00';
   const lista: PontoMes[] = [];
   let [a, m] = fim.split('-').map(Number);
   for (let i = 0; i < 12; i++) {

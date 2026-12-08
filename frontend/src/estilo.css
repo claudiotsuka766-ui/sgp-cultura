@@ -330,3 +330,10 @@ textarea { resize: vertical; }
 .redefinir label { flex: 0 1 300px; }
 .perfil { color: var(--lateral-texto-2, #a9c2bc); }
 input[type=range] { accent-color: var(--btn); padding: 0; border: 0; min-height: 2.6rem; background: none; }
+
+/* Relatório de importação de planilha */
+.importacao { margin-bottom: 1rem; }
+.importacao p { margin: 0; }
+.importacao ul { margin: .5rem 0 0; padding-left: 1.25rem; font-size: .875rem; }
+.importacao li + li { margin-top: .25rem; }
+.importacao__fechar { margin-left: .75rem; color: inherit; }

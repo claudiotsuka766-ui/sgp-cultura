@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { somenteAdmin } from '../middleware/auth.js';
@@ -11,7 +11,7 @@ const data = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida.');
 
 export const esquemaProcesso = z.object({
   numero_processo: z.string().trim().min(1, 'Informe o número do processo.'),
-  vigencia_inicio: data,
+  vigencia_inicio: z.preprocess((v) => (v === '' ? null : v), data.nullable().optional()),
   vigencia_fim: data,
   objeto: z.string().trim().min(3, 'Descreva o objeto do processo.'),
   responsavel: z.string().trim().min(2, 'Informe o responsável.'),
@@ -25,7 +25,7 @@ export const esquemaProcesso = z.object({
   permanente: dinheiro.default(0),
   unidade_gestora_id: z.coerce.number().int().positive().optional().nullable(),
 }).superRefine((d, ctx) => {
-  if (d.vigencia_fim < d.vigencia_inicio)
+  if (d.vigencia_inicio && d.vigencia_fim < d.vigencia_inicio)
     ctx.addIssue({ code: 'custom', message: 'O fim da vigência deve ser posterior ao início.' });
   const c = (n: number) => Math.round(n * 100);
   if (c(d.valor_secretaria) + c(d.valor_fundo) > c(d.valor_processo))
@@ -57,6 +57,14 @@ processos.get('/:id', async (req, res) => {
   if (!rows[0]) throw new ErroHttp(404, 'Processo não encontrado.');
   const notas = await pool.query('SELECT * FROM notas_fiscais WHERE processo_id=$1 ORDER BY mes_competencia DESC, id DESC', [req.params.id]);
   res.json({ ...rows[0], notas: notas.rows });
+});
+
+// Importação de planilha CSV (somente administrador)
+processos.post('/importar', somenteAdmin, express.text({ type: () => true, limit: '5mb' }), async (req, res) => {
+  const { importarProcessos } = await import('../importacao.js');
+  if (typeof req.body !== 'string' || !req.body.trim()) throw new ErroHttp(400, 'Envie o conteúdo da planilha em CSV.');
+  try { res.json(await importarProcessos(req.body)); }
+  catch (e) { throw new ErroHttp(400, (e as Error).message); }
 });
 
 processos.post('/', async (req, res) => {

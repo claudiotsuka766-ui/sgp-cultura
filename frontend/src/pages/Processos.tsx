@@ -5,12 +5,17 @@ import { data, moeda, prazo } from '../formato';
 import { Vigencia } from '../components/Vigencia';
 import { Selo } from '../components/Selo';
 import { Erro } from '../components/Aviso';
+import { useAuth } from '../auth';
+import { ImportarPlanilha, RelatorioImportacao, type Resultado } from '../components/ImportarPlanilha';
 
 export function Processos() {
   const [lista, setLista] = useState<Processo[] | null>(null);
   const [busca, setBusca] = useState('');
   const [situacao, setSituacao] = useState<'' | Situacao>('');
   const [erro, setErro] = useState<string | null>(null);
+  const [versao, setVersao] = useState(0);
+  const [relatorio, setRelatorio] = useState<Resultado | null>(null);
+  const admin = useAuth().usuario?.perfil === 'admin';
 
   useEffect(() => {
     const q = new URLSearchParams();
@@ -18,14 +23,18 @@ export function Processos() {
     if (situacao) q.set('situacao', situacao);
     const t = setTimeout(() => api<Processo[]>(`/processos?${q}`).then(setLista).catch((e) => setErro(e.message)), 200);
     return () => clearTimeout(t);
-  }, [busca, situacao]);
+  }, [busca, situacao, versao]);
 
   return (
     <>
       <header className="cabeca">
         <h1>Processos</h1>
-        <Link className="btn" to="/processos/novo">Cadastrar processo</Link>
+        <div className="acoes">
+          {admin && <ImportarPlanilha aoConcluir={(r) => { setRelatorio(r); setVersao((v) => v + 1); }} aoErrar={setErro} />}
+          <Link className="btn" to="/processos/novo">Cadastrar processo</Link>
+        </div>
       </header>
+      <RelatorioImportacao r={relatorio} fechar={() => setRelatorio(null)} />
       <div className="filtros">
         <input type="search" placeholder="Buscar por número, objeto ou responsável" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar processos" />
         <select value={situacao} onChange={(e) => setSituacao(e.target.value as Situacao | '')} aria-label="Situação">

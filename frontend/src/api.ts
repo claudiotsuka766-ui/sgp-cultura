@@ -20,7 +20,7 @@ export interface Nota {
   processo_id: number; tipo_natureza: Natureza; numero_processo?: string;
 }
 export interface Processo {
-  id: number; numero_processo: string; vigencia_inicio: string; vigencia_fim: string; objeto: string;
+  id: number; numero_processo: string; vigencia_inicio: string | null; vigencia_fim: string; objeto: string;
   responsavel: string; fiscal: string | null; valor_processo: number; valor_secretaria: number; valor_fundo: number;
   empenho: string | null; servico: number; material: number; permanente: number; unidade_gestora_id: number | null;
   ug_codigo?: string | null; ug_nome?: string | null; total_pago: number; saldo: number; saldo_servico: number;

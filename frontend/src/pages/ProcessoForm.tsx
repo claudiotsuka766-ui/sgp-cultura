@@ -37,7 +37,7 @@ export function ProcessoForm() {
   async function salvar(e: FormEvent) {
     e.preventDefault(); setErro(null); setSalvando(true);
     const corpo = {
-      ...f, fiscal: f.fiscal || null, empenho: f.empenho || null,
+      ...f, vigencia_inicio: f.vigencia_inicio || null, fiscal: f.fiscal || null, empenho: f.empenho || null,
       valor_processo: valor, valor_secretaria: num(f.valor_secretaria), valor_fundo: num(f.valor_fundo),
       servico: num(f.servico), material: num(f.material), permanente: num(f.permanente),
       unidade_gestora_id: f.unidade_gestora_id ? Number(f.unidade_gestora_id) : null,
@@ -59,7 +59,7 @@ export function ProcessoForm() {
           <div className="grade">
             <label>Número do processo<input required {...campo('numero_processo')} placeholder="2026/0001-CULT" /></label>
             <label>Empenho<input {...campo('empenho')} placeholder="2026NE000001" /></label>
-            <label>Início da vigência<input type="date" required {...campo('vigencia_inicio')} /></label>
+            <label>Início da vigência <small>(opcional)</small><input type="date" {...campo('vigencia_inicio')} /></label>
             <label>Fim da vigência<input type="date" required {...campo('vigencia_fim')} /></label>
             <label className="largo">Objeto<textarea required rows={2} {...campo('objeto')} /></label>
             <label>Responsável<input required {...campo('responsavel')} /></label>

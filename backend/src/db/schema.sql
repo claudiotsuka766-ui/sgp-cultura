@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS unidades_gestoras (
 CREATE TABLE IF NOT EXISTS processos (
   id                  SERIAL PRIMARY KEY,
   numero_processo     VARCHAR(60) NOT NULL UNIQUE,
-  vigencia_inicio     DATE NOT NULL,
+  vigencia_inicio     DATE,
   vigencia_fim        DATE NOT NULL,
   objeto              TEXT NOT NULL,
   responsavel         TEXT NOT NULL,
@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS processos (
   atualizado_em       TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (vigencia_fim >= vigencia_inicio)
 );
+-- Início da vigência é opcional (planilhas costumam trazer só a data final)
+ALTER TABLE processos ALTER COLUMN vigencia_inicio DROP NOT NULL;
 
 -- Nota fiscal: abatida do saldo do processo
 CREATE TABLE IF NOT EXISTS notas_fiscais (
