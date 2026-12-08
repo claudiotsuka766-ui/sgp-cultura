@@ -3,3 +3,5 @@ dist
 .env
 *.zip
 PROJETO-COMPLETO.md
+distribuicao
+backend/dados

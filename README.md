@@ -5,6 +5,22 @@ alertar **3 meses antes do fim da vigência** para que o gestor faça a renovaç
 
 **Stack:** TypeScript em tudo — API Node/Express + PostgreSQL (`backend/`) e React + Vite (`frontend/`).
 
+## Programa para Windows (sem instalar nada)
+
+`SGP-Cultura.exe` é um arquivo único que já traz as telas, o servidor e o banco de dados (PostgreSQL embutido, PGlite).
+Dois cliques e o navegador abre em http://localhost:3333. Os dados ficam na pasta `dados`, criada ao lado do programa;
+para fazer cópia de segurança, feche o sistema e copie essa pasta. Um segundo clique com o sistema já aberto só abre o navegador.
+
+Para gerar o executável (precisa de Node 22 e internet, para baixar o `node.exe` da mesma versão):
+
+```bash
+npm run install:all
+npm run empacotar            # gera distribuicao/SGP-Cultura.exe
+```
+
+Sem `DATABASE_URL`, o sistema usa o banco embutido também no desenvolvimento (pasta `backend/dados`).
+Com `DATABASE_URL`, usa o PostgreSQL indicado, como antes.
+
 ## Instalação rápida para teste
 
 Descompacte o arquivo e dê dois cliques no instalador do seu sistema:

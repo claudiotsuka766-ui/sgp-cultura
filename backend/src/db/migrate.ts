@@ -1,14 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
 import bcrypt from 'bcryptjs';
 import pg from 'pg';
 import { pool } from './pool.js';
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { lerTexto } from '../recursos.js';
 
 /** Cria o banco indicado em DATABASE_URL caso ainda não exista. */
 async function garantirBanco() {
+  if (pool.tipo === 'embutido') return;
   try { await pool.query('SELECT 1'); return; } catch (e: any) { if (e.code !== '3D000') throw e; }
   const url = new URL(process.env.DATABASE_URL!);
   const nome = decodeURIComponent(url.pathname.slice(1));
@@ -22,7 +20,8 @@ async function garantirBanco() {
 
 export async function migrate() {
   await garantirBanco();
-  const sql = readFileSync(join(here, 'schema.sql'), 'utf8');
+  const sql = lerTexto('schema.sql');
+  if (!sql) throw new Error('schema.sql não encontrado.');
   await pool.query(sql);
 
   const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM usuarios');
@@ -38,16 +37,17 @@ export async function migrate() {
 
   // Carga da planilha CadastroProcessos.xlsx (uma única vez por banco), com as pendências encontradas
   const carga = await pool.query(`SELECT 1 FROM configuracoes WHERE chave = 'carga_planilha_xlsx'`);
-  const arquivo = join(here, 'carga-planilha.json');
-  if (!carga.rowCount && existsSync(arquivo)) {
+  const arquivo = lerTexto('carga-planilha.json');
+  if (!carga.rowCount && arquivo) {
     const { carregarPlanilha } = await import('../cargaPlanilha.js');
-    const r = await carregarPlanilha(JSON.parse(readFileSync(arquivo, 'utf8')));
+    const r = await carregarPlanilha(JSON.parse(arquivo));
     await pool.query(`INSERT INTO configuracoes (chave, valor) VALUES ('carga_planilha_xlsx', $1) ON CONFLICT (chave) DO NOTHING`, [JSON.stringify(r)]);
     console.log(`Carga da planilha: ${r.processos} processos (${r.processos_provisorios.length} provisórios), ${r.notas} notas, ${r.unidades} unidades gestoras; ${r.pendencias.length} registros com pendência.`);
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const direto = (() => { try { return process.argv[1] === fileURLToPath(import.meta.url); } catch { return false; } })();
+if (direto) {
   migrate()
     .then(() => { console.log('Migração concluída.'); return pool.end(); })
     .catch((e) => { console.error(e); process.exit(1); });

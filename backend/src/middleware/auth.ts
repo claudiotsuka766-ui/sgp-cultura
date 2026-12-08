@@ -1,11 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { pool } from '../db/pool.js';
+import { segredoLogin } from '../recursos.js';
 
 export interface Usuario { id: number; nome: string; email: string; perfil: 'admin' | 'usuario' }
 declare global { namespace Express { interface Request { usuario?: Usuario } } }
 
-const segredo = () => process.env.JWT_SECRET ?? 'dev-secret';
+let chave: string | null = null;
+const segredo = () => (chave ??= segredoLogin());
 
 export const gerarToken = (u: Usuario) => jwt.sign(u, segredo(), { expiresIn: '8h' });
 
