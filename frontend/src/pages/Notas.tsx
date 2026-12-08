@@ -4,6 +4,7 @@ import { api, type Nota, type Processo } from '../api';
 import { mes, moeda, NATUREZA } from '../formato';
 import { Erro } from '../components/Aviso';
 import { NotaForm } from './NotaForm';
+import { MarcaPendencia } from '../components/Pendencias';
 
 export function Notas() {
   const [notas, setNotas] = useState<Nota[] | null>(null);
@@ -42,7 +43,7 @@ export function Notas() {
               <tbody>
                 {notas.map((n) => (
                   <tr key={n.id}>
-                    <td>{n.numero_nota}</td>
+                    <td>{n.numero_nota} <MarcaPendencia itens={n.pendencias} /></td>
                     <td><Link to={`/processos/${n.processo_id}`}>{n.numero_processo}</Link></td>
                     <td>{mes(n.mes_competencia)}</td><td>{mes(n.mes_referencia)}</td>
                     <td>{NATUREZA[n.tipo_natureza]}</td><td className="num">{moeda(n.valor_nota)}</td>

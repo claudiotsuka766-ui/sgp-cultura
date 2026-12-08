@@ -1,3 +1,4 @@
+import { MarcaPendencia } from '../components/Pendencias';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, type Unidade } from '../api';
 import { moeda } from '../formato';
@@ -55,7 +56,7 @@ export function Unidades() {
               <tbody>
                 {lista.map((u) => (
                   <tr key={u.id}>
-                    <td><strong>{u.codigo}</strong></td>
+                    <td><strong>{u.codigo}</strong> <MarcaPendencia itens={u.pendencias} /></td>
                     <td>{u.nome}<br /><small>{u.qtd_processos} {u.qtd_processos === 1 ? 'processo' : 'processos'}</small></td>
                     <td className="num">{moeda(u.valor)}</td>
                     <td className="num">{moeda(u.comprometido)}</td>

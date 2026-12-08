@@ -4,6 +4,7 @@ import { api, type Nota, type Processo } from '../api';
 import { data, mes, moeda, NATUREZA, prazo } from '../formato';
 import { Vigencia } from '../components/Vigencia';
 import { Selo } from '../components/Selo';
+import { MarcaPendencia, Pendencias } from '../components/Pendencias';
 import { Erro } from '../components/Aviso';
 import { NotaForm } from './NotaForm';
 import { GraficoMensal, type PontoMes } from '../components/GraficoMensal';
@@ -107,7 +108,7 @@ export function ProcessoDetalhe() {
               <tbody>
                 {p.notas!.map((n) => (
                   <tr key={n.id}>
-                    <td>{n.numero_nota}</td><td>{mes(n.mes_competencia)}</td><td>{mes(n.mes_referencia)}</td>
+                    <td>{n.numero_nota} <MarcaPendencia itens={n.pendencias} /></td><td>{mes(n.mes_competencia)}</td><td>{mes(n.mes_referencia)}</td>
                     <td>{NATUREZA[n.tipo_natureza]}</td><td className="num">{moeda(n.valor_nota)}</td>
                     <td className="acoes-linha">
                       <button className="link" onClick={() => setEditando(n)}>Editar</button>
@@ -145,6 +146,8 @@ export function ProcessoDetalhe() {
             : `A vigência terminou em ${data(p.vigencia_fim)}. Novas notas exigem contrato renovado.`}
         </p>
       )}
+
+      <Pendencias itens={p.pendencias} />
 
       {ordem.map((sec) => <React.Fragment key={sec}>{secoes[sec]}</React.Fragment>)}
     </>

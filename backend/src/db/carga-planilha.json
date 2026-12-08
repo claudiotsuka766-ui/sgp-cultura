@@ -1,0 +1,922 @@
+{
+ "origem": "CadastroProcessos.xlsx",
+ "planilhas": [
+  "CadastroProcessos",
+  "NotaFiscal",
+  "UnidadeGestora"
+ ],
+ "processos": [
+  {
+   "numero_processo": "202377010000132",
+   "vigencia_fim": "2026-12-29",
+   "objeto": "Serviço de Impressão",
+   "responsavel": "Samara Coelho",
+   "fiscal": "Eleilson Carneiro Lima",
+   "valor_processo": 72184.8,
+   "valor_secretaria": 72184.8,
+   "valor_fundo": null,
+   "empenho": 4060.0,
+   "servico": 72184.8,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000046",
+   "vigencia_fim": "2026-07-24",
+   "objeto": "Manutenção de ares-condicionados",
+   "responsavel": "Denay Mascarenhas Tavares",
+   "fiscal": "Francisco Pereira da Silva",
+   "valor_processo": 48929.9,
+   "valor_secretaria": 48929.9,
+   "valor_fundo": 0.0,
+   "empenho": 48929.9,
+   "servico": 25090.0,
+   "material": 23839.9,
+   "permanente": 0.0,
+   "obs": []
+  },
+  {
+   "numero_processo": "202377010000142",
+   "vigencia_fim": "2026-10-30",
+   "objeto": "Banco de Preços",
+   "responsavel": "Samara Coelho",
+   "fiscal": "Samara Coelho",
+   "valor_processo": 11960.0,
+   "valor_secretaria": 0.0,
+   "valor_fundo": null,
+   "empenho": 11960.0,
+   "servico": 11960.0,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202477010000063",
+   "vigencia_fim": "2026-10-14",
+   "objeto": "Fornecimento de Energia Elétrica",
+   "responsavel": "Samara Coelho",
+   "fiscal": "Samara Coelho",
+   "valor_processo": 60000.0,
+   "valor_secretaria": 600000.0,
+   "valor_fundo": null,
+   "empenho": 18500.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202477010000030",
+   "vigencia_fim": "2028-05-07",
+   "objeto": "Passagem aérea",
+   "responsavel": "Sidney Medeiros",
+   "fiscal": "Sidney Medeiros",
+   "valor_processo": 280522.5,
+   "valor_secretaria": 70000.0,
+   "valor_fundo": 130000.0,
+   "empenho": 200000.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000076",
+   "vigencia_fim": "2027-07-21",
+   "objeto": "Dedetização, desratização e descupinização e desinfecção de caixas d\"água.",
+   "responsavel": "Priscila Alves",
+   "fiscal": "Priscila Alves de Oliveira Moreira",
+   "valor_processo": 16400.0,
+   "valor_secretaria": 16400.0,
+   "valor_fundo": null,
+   "empenho": 16400.0,
+   "servico": 16400.0,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000026",
+   "vigencia_fim": "2026-04-24",
+   "objeto": "Fornecimento parcelado de (gás de cozinha GLP - gás liquefeito de petróleo) para botijão de 13 kg, água mineral com e sem gás, envasada em garrafa de 500 ml e em copo de 200 ml).",
+   "responsavel": "Priscila Alves",
+   "fiscal": "Priscila Alves de Oliveira Moreira",
+   "valor_processo": 15532.4,
+   "valor_secretaria": 7384.9,
+   "valor_fundo": 8147.5,
+   "empenho": 15532.4,
+   "servico": null,
+   "material": 15532.4,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202377010000148",
+   "vigencia_fim": "2027-02-15",
+   "objeto": "Locação de veículos",
+   "responsavel": "José de Freitas",
+   "fiscal": "Gleunivan Braga",
+   "valor_processo": 927150.9,
+   "valor_secretaria": 927150.9,
+   "valor_fundo": null,
+   "empenho": 927150.9,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000094",
+   "vigencia_fim": "2026-07-31",
+   "objeto": "Aquisição de vale transporte municipal para atender os órgãos do Poder Executivo Estadual.",
+   "responsavel": "Denay, Priscilla e Sidney",
+   "fiscal": "Marcia Pereira de Sá Souza",
+   "valor_processo": 53776.8,
+   "valor_secretaria": 22407.0,
+   "valor_fundo": null,
+   "empenho": 22407.0,
+   "servico": 22407.0,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000006",
+   "vigencia_fim": "2027-02-25",
+   "objeto": "TOKEN/2026",
+   "responsavel": "Denay Mascarenhas Tavares",
+   "fiscal": "Eleilson Carneiro Lima",
+   "valor_processo": 4335.0,
+   "valor_secretaria": 4335.0,
+   "valor_fundo": null,
+   "empenho": 4335.0,
+   "servico": 4335.0,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000112",
+   "vigencia_fim": "2027-02-03",
+   "objeto": "PASSAGEM AÉREA/2026",
+   "responsavel": "Denay Mascarenhas Tavares",
+   "fiscal": "Adjairton Francisco Alves",
+   "valor_processo": 500051.6,
+   "valor_secretaria": 110000.0,
+   "valor_fundo": 348381.6,
+   "empenho": 458381.6,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000102",
+   "vigencia_fim": "2026-10-02",
+   "objeto": "Processo Café e Açúcar",
+   "responsavel": "Priscila",
+   "fiscal": "Priscila",
+   "valor_processo": 16800.0,
+   "valor_secretaria": 2160.0,
+   "valor_fundo": 660.0,
+   "empenho": 2820.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000041",
+   "vigencia_fim": "2027-03-10",
+   "objeto": "PROCESSO DE MOBILIÁRIO",
+   "responsavel": "Denay Mascarenhas Tavares",
+   "fiscal": null,
+   "valor_processo": 0.1,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 0.1,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": [
+    "Fiscal inválido na planilha (\"0\")."
+   ]
+  },
+  {
+   "numero_processo": "202677010000048",
+   "vigencia_fim": "2027-03-02",
+   "objeto": "Processo de Material de Consumo",
+   "responsavel": "Priscila Alves",
+   "fiscal": "Priscila Alves",
+   "valor_processo": 1.0,
+   "valor_secretaria": null,
+   "valor_fundo": 1.0,
+   "empenho": 1.0,
+   "servico": 1.0,
+   "material": 1.0,
+   "permanente": 1.0,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000010",
+   "vigencia_fim": "2026-12-02",
+   "objeto": "Processo de Intérprete de Libras",
+   "responsavel": "Priscila Alves",
+   "fiscal": "Priscila Alves",
+   "valor_processo": 1.0,
+   "valor_secretaria": 1.0,
+   "valor_fundo": 1.0,
+   "empenho": 1.0,
+   "servico": 1.0,
+   "material": 1.0,
+   "permanente": 1.0,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000050",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Crachá e Carteira de Artesão",
+   "responsavel": "Samara Coelho",
+   "fiscal": "Samara Coelho",
+   "valor_processo": 45000.26,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 45000.26,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000030",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Equipamentos de TI",
+   "responsavel": "Sidney Medeiros",
+   "fiscal": "A Definir",
+   "valor_processo": 344700.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 344700.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000031",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Aquisição de Software",
+   "responsavel": "Sidney Medeiros",
+   "fiscal": null,
+   "valor_processo": 163158.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 163158.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": [
+    "Fiscal inválido na planilha (\"163158\")."
+   ]
+  },
+  {
+   "numero_processo": "202477011000744",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Som e iluminação teatro Memória CP",
+   "responsavel": "Sidney Medeiros",
+   "fiscal": "a definir",
+   "valor_processo": 150000.0,
+   "valor_secretaria": null,
+   "valor_fundo": 150000.0,
+   "empenho": 150000.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000027",
+   "vigencia_fim": "2026-04-22",
+   "objeto": "Hospedagem",
+   "responsavel": "Gabriella",
+   "fiscal": "Denay Mascarenhas Tavares",
+   "valor_processo": 23236.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 23236.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000038",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Seguro Veicular",
+   "responsavel": "Braga",
+   "fiscal": "a definir",
+   "valor_processo": 1000.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 1000.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202477010000036",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Manutenção Predial",
+   "responsavel": "Sidney Medeiros",
+   "fiscal": "a definir",
+   "valor_processo": 45000.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 45000.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202577010000091",
+   "vigencia_fim": "2028-11-05",
+   "objeto": "Telefonia Móvel",
+   "responsavel": "Sidney Medeiros",
+   "fiscal": "Eleilson Carneiro Lima",
+   "valor_processo": 54421.8,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 54421.8,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000008",
+   "vigencia_fim": "2026-08-02",
+   "objeto": "Diárias",
+   "responsavel": "Priscila",
+   "fiscal": "João Fernandes",
+   "valor_processo": 60000.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 60000.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202323000000916",
+   "vigencia_fim": "2026-05-31",
+   "objeto": "Locação de um imóvel comercial para abrigar a Secretaria de Estado da Pesca e Aquicultura, Secretaria de Estado dos Povos Originários e Tradicionais, Secretaria de Estado da Mulher e Secretaria de Estado da Cultura.",
+   "responsavel": "Adjairton Francisco Alves",
+   "fiscal": "A definir",
+   "valor_processo": 915033.6,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 4397450.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  },
+  {
+   "numero_processo": "202677010000028",
+   "vigencia_fim": "2026-12-31",
+   "objeto": "Serviços de Alimentação",
+   "responsavel": "Samara Coelho",
+   "fiscal": "Juscelino",
+   "valor_processo": 35673.0,
+   "valor_secretaria": null,
+   "valor_fundo": null,
+   "empenho": 35673.0,
+   "servico": null,
+   "material": null,
+   "permanente": null,
+   "obs": []
+  }
+ ],
+ "notas": [
+  {
+   "numero_nota": "3612",
+   "valor_nota": 7931.7,
+   "mes_competencia": "MAIO",
+   "mes_referencia": "JUNHO",
+   "numero_processo": "202577010000043",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "1",
+   "valor_nota": 5665.5,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202577010000043",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "20250000183",
+   "valor_nota": 2322.21,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Julho",
+   "numero_processo": "202377010000132",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "80885",
+   "valor_nota": 11389.01,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Maio",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "80886",
+   "valor_nota": 21089.4,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Maio",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "81455",
+   "valor_nota": 11725.73,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "81456",
+   "valor_nota": 2152.75,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "81874",
+   "valor_nota": 3352.91,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "81875",
+   "valor_nota": 14671.37,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "81877",
+   "valor_nota": 4238.1,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "82146",
+   "valor_nota": 5090.62,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "82147",
+   "valor_nota": 4746.44,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "80115",
+   "valor_nota": 2604.02,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Maio",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "202500000000039",
+   "valor_nota": 150.0,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202477010000068",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "202500000000020",
+   "valor_nota": 758.0,
+   "mes_competencia": "Abril",
+   "mes_referencia": "Abril",
+   "numero_processo": "202477010000068",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "202500000000063",
+   "valor_nota": 766.0,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202477010000068",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.008",
+   "valor_nota": 5150.0,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "2025.000.000.000 19",
+   "valor_nota": 4990.0,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "202500000000178",
+   "valor_nota": 4750.0,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202577010000076",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.001.194",
+   "valor_nota": 239.9,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Maio",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.195",
+   "valor_nota": 403.5,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Maio",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.231",
+   "valor_nota": 284.0,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.247",
+   "valor_nota": 134.5,
+   "mes_competencia": "Julho",
+   "mes_referencia": "Julho",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.248",
+   "valor_nota": 142.0,
+   "mes_competencia": "Julho",
+   "mes_referencia": "Julho",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "244274626",
+   "valor_nota": 12287.38,
+   "mes_competencia": "Outubro",
+   "mes_referencia": "Setembro",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "214401525",
+   "valor_nota": 25890.25,
+   "mes_competencia": "Novembro",
+   "mes_referencia": "Outubro",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "214612398",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Dezembro",
+   "mes_referencia": "Novembro",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "215145926",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Janeiro",
+   "mes_referencia": "Dezembro",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "215279953",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Fevereiro",
+   "mes_referencia": "Janeiro",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "215584176",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Março",
+   "mes_referencia": "Fevereiro",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "215999947",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Abril",
+   "mes_referencia": "Março",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "216115900",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Abril",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "216358878",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Junho",
+   "mes_referencia": "Maio",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "216672945",
+   "valor_nota": 25464.0,
+   "mes_competencia": "Julho",
+   "mes_referencia": "Junho",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "216879975",
+   "valor_nota": 30905.03,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Julho",
+   "numero_processo": "202377010000148",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "17404/2024",
+   "valor_nota": 11960.0,
+   "mes_competencia": "Novembro",
+   "mes_referencia": "Novembro",
+   "numero_processo": "202377010000142",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "83063",
+   "valor_nota": 3765.97,
+   "mes_competencia": "Julho",
+   "mes_referencia": "Julho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "83318",
+   "valor_nota": 10469.64,
+   "mes_competencia": "Julho",
+   "mes_referencia": "Julho",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "83936",
+   "valor_nota": 4652.88,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "83935",
+   "valor_nota": 6862.54,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "84689",
+   "valor_nota": 5794.0,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "84688",
+   "valor_nota": 3907.62,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "84687",
+   "valor_nota": 4798.2,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "80116",
+   "valor_nota": 6096.22,
+   "mes_competencia": "Maio",
+   "mes_referencia": "Maio",
+   "numero_processo": "202477010000030",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.00030",
+   "valor_nota": 1250.0,
+   "mes_competencia": "Outubro",
+   "mes_referencia": "Outubro",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.00036",
+   "valor_nota": 690.0,
+   "mes_competencia": "Novembro",
+   "mes_referencia": "Novembro",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.00011",
+   "valor_nota": 2930.0,
+   "mes_competencia": "Fevereiro",
+   "mes_referencia": "Fevereiro",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.010",
+   "valor_nota": 1100.0,
+   "mes_competencia": "Fevereiro",
+   "mes_referencia": "Fevereiro",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "202600000000003",
+   "valor_nota": 300.0,
+   "mes_competencia": "Janeiro",
+   "mes_referencia": "Janeiro",
+   "numero_processo": "202577010000076",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.001.276",
+   "valor_nota": 284.0,
+   "mes_competencia": "Agosto",
+   "mes_referencia": "Agosto",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.310",
+   "valor_nota": 142.0,
+   "mes_competencia": "Outubro",
+   "mes_referencia": "Outubro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.326",
+   "valor_nota": 134.5,
+   "mes_competencia": "Outubro",
+   "mes_referencia": "Outubro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.347",
+   "valor_nota": 142.0,
+   "mes_competencia": "Novembro",
+   "mes_referencia": "Novembro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.348",
+   "valor_nota": 26.9,
+   "mes_competencia": "Novembro",
+   "mes_referencia": "Novembro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.358",
+   "valor_nota": 1913.6,
+   "mes_competencia": "Dezembro",
+   "mes_referencia": "Dezembro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.359",
+   "valor_nota": 40.35,
+   "mes_competencia": "Dezembro",
+   "mes_referencia": "Dezembro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.361",
+   "valor_nota": 142.0,
+   "mes_competencia": "Dezembro",
+   "mes_referencia": "Dezembro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.001.395",
+   "valor_nota": 426.0,
+   "mes_competencia": "Fevereiro",
+   "mes_referencia": "Fevereiro",
+   "numero_processo": "202577010000026",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "281",
+   "valor_nota": 660.0,
+   "mes_competencia": "Outubro",
+   "mes_referencia": "Outubro",
+   "numero_processo": "202577010000102",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.031.544",
+   "valor_nota": 2160.0,
+   "mes_competencia": "Outubro",
+   "mes_referencia": "Outubro",
+   "numero_processo": "202577010000102",
+   "tipo_natureza": "Material"
+  },
+  {
+   "numero_nota": "000.000.00016",
+   "valor_nota": 1800.0,
+   "mes_competencia": "Fevereiro",
+   "mes_referencia": "Fevereiro",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.00019",
+   "valor_nota": 3260.0,
+   "mes_competencia": "Março",
+   "mes_referencia": "Março",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  },
+  {
+   "numero_nota": "000.000.00021",
+   "valor_nota": 1050.0,
+   "mes_competencia": "Abril",
+   "mes_referencia": "Abril",
+   "numero_processo": "202577010000046",
+   "tipo_natureza": "Serviço"
+  }
+ ],
+ "unidades": [
+  {
+   "codigo": "770100",
+   "nome": "Secretaria da Cultura",
+   "valor": 200000.0
+  },
+  {
+   "codigo": "207200",
+   "nome": "Fundo Cultural",
+   "valor": 100000.0
+  }
+ ]
+}

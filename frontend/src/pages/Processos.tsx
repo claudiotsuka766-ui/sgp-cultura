@@ -6,12 +6,14 @@ import { Vigencia } from '../components/Vigencia';
 import { Selo } from '../components/Selo';
 import { Erro } from '../components/Aviso';
 import { useAuth } from '../auth';
+import { MarcaPendencia } from '../components/Pendencias';
 import { ImportarPlanilha, RelatorioImportacao, type Resultado } from '../components/ImportarPlanilha';
 
 export function Processos() {
   const [lista, setLista] = useState<Processo[] | null>(null);
   const [busca, setBusca] = useState('');
   const [situacao, setSituacao] = useState<'' | Situacao>('');
+  const [soPendencias, setSoPendencias] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
   const [relatorio, setRelatorio] = useState<Resultado | null>(null);
@@ -21,9 +23,10 @@ export function Processos() {
     const q = new URLSearchParams();
     if (busca) q.set('busca', busca);
     if (situacao) q.set('situacao', situacao);
+    if (soPendencias) q.set('pendencias', '1');
     const t = setTimeout(() => api<Processo[]>(`/processos?${q}`).then(setLista).catch((e) => setErro(e.message)), 200);
     return () => clearTimeout(t);
-  }, [busca, situacao, versao]);
+  }, [busca, situacao, soPendencias, versao]);
 
   return (
     <>
@@ -43,6 +46,7 @@ export function Processos() {
           <option value="renovar">A renovar (até 3 meses)</option>
           <option value="vencido">Vencidos</option>
         </select>
+        <label className="check"><input type="checkbox" checked={soPendencias} onChange={(e) => setSoPendencias(e.target.checked)} /> Só com pendências</label>
       </div>
       <Erro msg={erro} />
       {!lista ? <p className="carregando">Carregando…</p> : lista.length === 0 ? (
@@ -54,7 +58,7 @@ export function Processos() {
             <tbody>
               {lista.map((p) => (
                 <tr key={p.id}>
-                  <td><Link to={`/processos/${p.id}`}><strong>{p.numero_processo}</strong></Link><br /><small>{p.responsavel}</small></td>
+                  <td><Link to={`/processos/${p.id}`}><strong>{p.numero_processo}</strong></Link><br /><small>{p.responsavel}</small> <MarcaPendencia itens={p.pendencias} /></td>
                   <td className="objeto">{p.objeto}</td>
                   <td className="col-vig"><Vigencia inicio={p.vigencia_inicio} fim={p.vigencia_fim} situacao={p.situacao} compacta />
                     <small>até {data(p.vigencia_fim)}, {prazo(p.dias_restantes)}</small></td>

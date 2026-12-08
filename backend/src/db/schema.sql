@@ -55,8 +55,14 @@ CREATE TABLE IF NOT EXISTS notas_fiscais (
 );
 CREATE INDEX IF NOT EXISTS idx_notas_processo ON notas_fiscais(processo_id);
 
+-- Pendências apontadas na importação (o que está errado ou faltando); limpas ao salvar pelo formulário
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS pendencias JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE notas_fiscais ADD COLUMN IF NOT EXISTS pendencias JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE unidades_gestoras ADD COLUMN IF NOT EXISTS pendencias JSONB NOT NULL DEFAULT '[]'::jsonb;
+
 -- Saldo e alerta de renovação (3 meses antes do fim da vigência)
-CREATE OR REPLACE VIEW vw_processos AS
+DROP VIEW IF EXISTS vw_processos;
+CREATE VIEW vw_processos AS
 SELECT p.*,
   ug.codigo AS ug_codigo,
   ug.nome   AS ug_nome,

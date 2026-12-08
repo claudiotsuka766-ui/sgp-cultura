@@ -53,7 +53,9 @@ A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias 
 
 ## Carga de processos
 
-- Na primeira vez que o sistema inicia, os processos de `backend/src/db/dados-iniciais.csv` são cadastrados automaticamente (só uma vez por banco).
+- Na primeira vez que o sistema inicia, a planilha `CadastroProcessos.xlsx` (processos, notas fiscais e unidades gestoras, convertida em `backend/src/db/carga-planilha.json`) é gravada automaticamente, só uma vez por banco.
+- Essa carga grava tudo, mesmo o que fere as regras, e anota em cada processo, nota e unidade as **pendências** (o que está errado ou faltando). Elas aparecem em destaque nas telas, há o filtro "Só com pendências" em Processos, e somem quando o registro é salvo pelo formulário.
+- As notas da planilha não têm ano: ele é deduzido do número da nota (2024…, 2025…, 2026…) ou, sem isso, maio a dezembro = 2025 e janeiro a abril = 2026. Cada nota fica com essa pendência para conferência.
 - Depois disso, o administrador pode importar novas planilhas CSV pelo botão **Importar planilha**, em Processos; um processo que já existe (mesmo número) é atualizado.
 - Colunas aceitas: numeroProcesso, vigencia (data final), objeto, responsavel, fiscal, valorProcesso, valor_secretaria, valor_fundo, empenho, servico, material, permanente. Os valores podem vir como "R$ 1.234,56" e as datas como dd/mm/aaaa.
 

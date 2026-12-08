@@ -36,15 +36,14 @@ export async function migrate() {
     console.log(`Usuário administrador criado: ${email}`);
   }
 
-  // Carga inicial da planilha de processos (uma única vez por banco)
-  const carga = await pool.query(`SELECT 1 FROM configuracoes WHERE chave = 'carga_inicial'`);
-  const arquivo = join(here, 'dados-iniciais.csv');
+  // Carga da planilha CadastroProcessos.xlsx (uma única vez por banco), com as pendências encontradas
+  const carga = await pool.query(`SELECT 1 FROM configuracoes WHERE chave = 'carga_planilha_xlsx'`);
+  const arquivo = join(here, 'carga-planilha.json');
   if (!carga.rowCount && existsSync(arquivo)) {
-    const { importarProcessos } = await import('../importacao.js');
-    const r = await importarProcessos(readFileSync(arquivo, 'utf8'));
-    await pool.query(`INSERT INTO configuracoes (chave, valor) VALUES ('carga_inicial', $1) ON CONFLICT (chave) DO NOTHING`, [JSON.stringify(r)]);
-    console.log(`Carga inicial: ${r.inseridos} processos cadastrados, ${r.atualizados} atualizados, ${r.erros.length} com erro.`);
-    for (const e of r.erros) console.warn(`  Linha ${e.linha} (${e.processo}): ${e.motivo}`);
+    const { carregarPlanilha } = await import('../cargaPlanilha.js');
+    const r = await carregarPlanilha(JSON.parse(readFileSync(arquivo, 'utf8')));
+    await pool.query(`INSERT INTO configuracoes (chave, valor) VALUES ('carga_planilha_xlsx', $1) ON CONFLICT (chave) DO NOTHING`, [JSON.stringify(r)]);
+    console.log(`Carga da planilha: ${r.processos} processos (${r.processos_provisorios.length} provisórios), ${r.notas} notas, ${r.unidades} unidades gestoras; ${r.pendencias.length} registros com pendência.`);
   }
 }
 

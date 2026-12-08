@@ -39,7 +39,7 @@ const CAMPOS = ['numero_processo', 'vigencia_inicio', 'vigencia_fim', 'objeto', 
   'unidade_gestora_id'] as const;
 
 processos.get('/', async (req, res) => {
-  const { busca, situacao } = req.query as Record<string, string | undefined>;
+  const { busca, situacao, pendencias } = req.query as Record<string, string | undefined>;
   const filtros: string[] = [];
   const params: unknown[] = [];
   if (busca) {
@@ -47,6 +47,7 @@ processos.get('/', async (req, res) => {
     filtros.push(`(numero_processo ILIKE $${params.length} OR objeto ILIKE $${params.length} OR responsavel ILIKE $${params.length})`);
   }
   if (situacao) { params.push(situacao); filtros.push(`situacao = $${params.length}`); }
+  if (pendencias === '1') filtros.push(`jsonb_array_length(pendencias) > 0`);
   const where = filtros.length ? `WHERE ${filtros.join(' AND ')}` : '';
   const { rows } = await pool.query(`SELECT * FROM vw_processos ${where} ORDER BY vigencia_fim`, params);
   res.json(rows);
@@ -83,7 +84,7 @@ processos.put('/:id', async (req, res) => {
     throw new ErroHttp(400, 'O valor do processo não pode ser menor que o total já pago em notas.');
   const valores = CAMPOS.map((c) => d[c] ?? null);
   const { rowCount } = await pool.query(
-    `UPDATE processos SET ${CAMPOS.map((c, i) => `${c}=$${i + 1}`).join(',')}, atualizado_em=now() WHERE id=$${CAMPOS.length + 1}`,
+    `UPDATE processos SET ${CAMPOS.map((c, i) => `${c}=$${i + 1}`).join(',')}, pendencias='[]', atualizado_em=now() WHERE id=$${CAMPOS.length + 1}`,
     [...valores, req.params.id]);
   if (!rowCount) throw new ErroHttp(404, 'Processo não encontrado.');
   res.json({ id: Number(req.params.id) });

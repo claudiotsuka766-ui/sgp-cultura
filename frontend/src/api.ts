@@ -14,10 +14,10 @@ export interface Layout {
   ordem_processo: SecaoProcesso[];
   fontes?: string[];
 }
-export interface Unidade { id: number; codigo: string; nome: string; valor: number; comprometido?: number; disponivel?: number; qtd_processos?: number }
+export interface Unidade { id: number; codigo: string; nome: string; valor: number; comprometido?: number; disponivel?: number; qtd_processos?: number; pendencias?: string[] }
 export interface Nota {
   id: number; numero_nota: string; valor_nota: number; mes_competencia: string; mes_referencia: string;
-  processo_id: number; tipo_natureza: Natureza; numero_processo?: string;
+  processo_id: number; tipo_natureza: Natureza; numero_processo?: string; pendencias?: string[];
 }
 export interface Processo {
   id: number; numero_processo: string; vigencia_inicio: string | null; vigencia_fim: string; objeto: string;
@@ -25,7 +25,7 @@ export interface Processo {
   empenho: string | null; servico: number; material: number; permanente: number; unidade_gestora_id: number | null;
   ug_codigo?: string | null; ug_nome?: string | null; total_pago: number; saldo: number; saldo_servico: number;
   saldo_material: number; saldo_permanente: number; qtd_notas: number; dias_restantes: number; situacao: Situacao;
-  notas?: Nota[];
+  notas?: Nota[]; pendencias?: string[];
 }
 export interface Painel {
   resumo: { total: number; vigentes: number; a_renovar: number; vencidos: number; valor_total: number; total_pago: number; saldo: number };

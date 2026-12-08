@@ -80,7 +80,7 @@ notas.put('/:id', async (req, res) => {
     await validarSaldo(c, d, Number(req.params.id));
     const { rows } = await c.query(
       `UPDATE notas_fiscais SET numero_nota=$1, valor_nota=$2, mes_competencia=$3, mes_referencia=$4,
-         processo_id=$5, tipo_natureza=$6 WHERE id=$7 RETURNING *`,
+         processo_id=$5, tipo_natureza=$6, pendencias='[]' WHERE id=$7 RETURNING *`,
       [d.numero_nota, d.valor_nota, d.mes_competencia, d.mes_referencia, d.processo_id, d.tipo_natureza, req.params.id]);
     if (!rows[0]) throw new ErroHttp(404, 'Nota fiscal não encontrada.');
     return rows[0];

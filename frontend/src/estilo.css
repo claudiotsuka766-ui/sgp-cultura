@@ -337,3 +337,12 @@ input[type=range] { accent-color: var(--btn); padding: 0; border: 0; min-height:
 .importacao ul { margin: .5rem 0 0; padding-left: 1.25rem; font-size: .875rem; }
 .importacao li + li { margin-top: .25rem; }
 .importacao__fechar { margin-left: .75rem; color: inherit; }
+
+/* Pendências apontadas pela importação da planilha */
+.pendencias { margin: 0 0 1.25rem; padding: .9rem 1.1rem; border-radius: 10px; border-left: 5px solid var(--ambar); background: var(--ambar-claro); color: var(--tinta); }
+.pendencias ul { margin: .4rem 0 .5rem; padding-left: 1.2rem; }
+.pendencias li { margin: .2rem 0; }
+.pendencias small { color: var(--tinta-2); }
+.marca-pendencia { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; background: var(--ambar-claro); color: var(--tinta); border: 1px solid var(--ambar); cursor: help; white-space: nowrap; }
+.filtros .check, .check { display: inline-flex; flex-direction: row; align-items: center; gap: .45rem; white-space: nowrap; font-weight: 600; }
+.check input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--petroleo, currentColor); }

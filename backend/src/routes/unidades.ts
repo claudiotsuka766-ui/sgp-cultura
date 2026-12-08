@@ -33,7 +33,7 @@ unidades.post('/', async (req, res) => {
 unidades.put('/:id', async (req, res) => {
   const d = esquema.parse(req.body);
   const { rows } = await pool.query(
-    'UPDATE unidades_gestoras SET codigo=$1, nome=$2, valor=$3 WHERE id=$4 RETURNING *', [d.codigo, d.nome, d.valor, req.params.id]);
+    'UPDATE unidades_gestoras SET codigo=$1, nome=$2, valor=$3, pendencias=DEFAULT WHERE id=$4 RETURNING *', [d.codigo, d.nome, d.valor, req.params.id]);
   if (!rows[0]) throw new ErroHttp(404, 'Unidade gestora não encontrada.');
   res.json(rows[0]);
 });
