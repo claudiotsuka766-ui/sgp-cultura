@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Arquivos que o sistema precisa (schema, carga da planilha, telas, banco embutido).
+ * Arquivos que o sistema precisa (schema, carga da planilha, telas).
  * No programa único (SGP-Cultura.exe) eles vêm de dentro do executável; no desenvolvimento, das pastas do projeto.
  */
 
@@ -23,6 +23,7 @@ export const noExecutavel = sea !== null;
 const aqui = noExecutavel ? '' : dirname(fileURLToPath(import.meta.url));
 const LOCAIS: Record<string, string> = {
   'schema.sql': 'db/schema.sql',
+  'schema-sqlite.sql': 'db/schema-sqlite.sql',
   'carga-planilha.json': 'db/carga-planilha.json',
 };
 
@@ -30,12 +31,6 @@ export function lerTexto(nome: string): string | null {
   if (sea) { try { return sea.getAsset(nome) ? Buffer.from(sea.getAsset(nome)).toString('utf8') : null; } catch { return null; } }
   const p = join(aqui, LOCAIS[nome] ?? nome);
   return existsSync(p) ? readFileSync(p, 'utf8') : null;
-}
-
-/** Só existe dentro do executável (em desenvolvimento o pacote do banco acha os próprios arquivos). */
-export function lerBinario(nome: string): ArrayBuffer | null {
-  if (!sea) return null;
-  try { return sea.getAsset(nome); } catch { return null; }
 }
 
 /** Tela compilada (frontend/dist): no executável vem dos recursos "web/…". */

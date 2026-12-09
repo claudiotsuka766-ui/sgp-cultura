@@ -114,11 +114,14 @@ export async function ajustarDados() {
     await pool.query(`INSERT INTO configuracoes (chave, valor) VALUES ('conversao_ugs', 'true') ON CONFLICT (chave) DO NOTHING`);
   }
 
+  const AVISO_UG = 'Unidade gestora não informada (gravada como Secretaria); confira se a nota é paga pelo Fundo.';
   // Notas lançadas antes de existir a escolha da UG: deduz pelas UGs do processo e anota a pendência quando há dúvida
   await pool.query(`UPDATE notas_fiscais n SET
       fonte = CASE WHEN p.valor_fundo > 0 AND p.valor_secretaria = 0 THEN 'fundo' ELSE 'secretaria' END,
       pendencias = CASE WHEN p.valor_fundo > 0 AND p.valor_secretaria > 0
-        THEN n.pendencias || '["Unidade gestora não informada (gravada como Secretaria); confira se a nota é paga pelo Fundo."]'::jsonb
+        THEN ${pool.tipo === 'embutido'
+          ? `json_insert(n.pendencias, '$[#]', '${AVISO_UG}')`
+          : `n.pendencias || '["${AVISO_UG}"]'::jsonb`}
         ELSE n.pendencias END
     FROM processos p WHERE p.id = n.processo_id AND n.fonte IS NULL AND n.unidade_gestora_id IS NULL`);
   await pool.query(`UPDATE notas_fiscais n SET unidade_gestora_id = ug.id

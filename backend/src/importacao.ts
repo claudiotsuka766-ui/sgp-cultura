@@ -94,7 +94,8 @@ export async function importarProcessos(texto: string): Promise<ResultadoImporta
            JOIN processos p ON p.id = n.processo_id WHERE p.numero_processo = $1`, [p.numero_processo]);
       if (p.valor_processo < pago.total) throw new Error('O valor do processo ficaria menor que o total já pago em notas.');
 
-      const { rows: [res] } = await pool.query(
+      const existia = (await pool.query('SELECT 1 FROM processos WHERE numero_processo = $1', [p.numero_processo])).rowCount;
+      await pool.query(
         `INSERT INTO processos (numero_processo, vigencia_inicio, vigencia_fim, objeto, responsavel, fiscal,
            valor_processo, valor_secretaria, valor_fundo, empenho, servico, material, permanente)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
@@ -104,11 +105,10 @@ export async function importarProcessos(texto: string): Promise<ResultadoImporta
            fiscal = EXCLUDED.fiscal, valor_processo = EXCLUDED.valor_processo,
            valor_secretaria = EXCLUDED.valor_secretaria, valor_fundo = EXCLUDED.valor_fundo,
            empenho = EXCLUDED.empenho, servico = EXCLUDED.servico, material = EXCLUDED.material,
-           permanente = EXCLUDED.permanente, atualizado_em = now()
-         RETURNING (xmax = 0) AS inserido`,
+           permanente = EXCLUDED.permanente, atualizado_em = now()`,
         [p.numero_processo, p.vigencia_inicio ?? null, p.vigencia_fim, p.objeto, p.responsavel, p.fiscal ?? null,
           p.valor_processo, p.valor_secretaria, p.valor_fundo, p.empenho ?? null, p.servico, p.material, p.permanente]);
-      if (res.inserido) r.inseridos++; else r.atualizados++;
+      if (existia) r.atualizados++; else r.inseridos++;
       r.numeros.push(p.numero_processo);
     } catch (e) {
       r.erros.push({ linha, processo, motivo: (e as Error).message });

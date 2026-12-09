@@ -7,8 +7,8 @@ alertar **3 meses antes do fim da vigência** para que o gestor faça a renovaç
 
 ## Programa para Windows (sem instalar nada)
 
-`SGP-Cultura.exe` é um arquivo único que já traz as telas, o servidor e o banco de dados (PostgreSQL embutido, PGlite).
-Dois cliques e o navegador abre em http://localhost:3333. Os dados ficam na pasta `dados`, criada ao lado do programa;
+`SGP-Cultura.exe` é um arquivo único que já traz as telas, o servidor e o banco de dados (SQLite, que já vem dentro do Node).
+Dois cliques e o navegador abre em http://localhost:3333. Os dados ficam no arquivo `dados\banco.db`, criado ao lado do programa;
 para fazer cópia de segurança, feche o sistema e copie essa pasta. Um segundo clique com o sistema já aberto só abre o navegador.
 
 Para gerar o executável (precisa de Node 22 e internet, para baixar o `node.exe` da mesma versão):
@@ -18,8 +18,12 @@ npm run install:all
 npm run empacotar            # gera distribuicao/SGP-Cultura.exe
 ```
 
-Sem `DATABASE_URL`, o sistema usa o banco embutido também no desenvolvimento (pasta `backend/dados`).
-Com `DATABASE_URL`, usa o PostgreSQL indicado, como antes.
+Sem `DATABASE_URL`, o sistema usa o banco embutido (SQLite, `backend/src/db/schema-sqlite.sql`) também no desenvolvimento,
+no arquivo `backend/dados/banco.db` (precisa de Node 22.13 ou mais novo).
+Com `DATABASE_URL`, usa o PostgreSQL indicado (`schema.sql`), como antes.
+
+O PGlite, usado antes como banco embutido, falhava no Windows ("PGlite is closed") e foi retirado.
+O arquivo antigo `dados\banco.tar.gz` não é lido nem apagado; a versão nova começa com a carga da planilha.
 
 ## Instalação rápida para teste
 

@@ -20,8 +20,9 @@ async function garantirBanco() {
 
 export async function migrate() {
   await garantirBanco();
-  const sql = lerTexto('schema.sql');
-  if (!sql) throw new Error('schema.sql não encontrado.');
+  const nome = pool.tipo === 'embutido' ? 'schema-sqlite.sql' : 'schema.sql';
+  const sql = lerTexto(nome);
+  if (!sql) throw new Error(`${nome} não encontrado.`);
   await pool.query(sql);
 
   const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM usuarios');

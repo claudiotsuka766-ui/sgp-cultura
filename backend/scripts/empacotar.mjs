@@ -7,7 +7,6 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
-import { readFile } from 'node:fs/promises';
 
 const alvo = process.argv[2] ?? 'windows';
 const backend = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,27 +27,17 @@ await build({
   bundle: true, platform: 'node', target: 'node22', format: 'cjs',
   outfile: join(obra, 'sgp.cjs'),
   external: ['pg-native'],
-  // o pacote do banco usa import.meta.url e import() dinâmico, que não existem num executável CommonJS
+  // import.meta.url não existe num executável CommonJS
   define: { 'import.meta.url': '__sgpUrl' },
-  banner: { js: "const __sgpUrl = require('node:url').pathToFileURL(__filename).href;\nconst __sgpImport = async (m) => require(m);" },
-  plugins: [{
-    name: 'pglite-sem-import-dinamico',
-    setup(b) {
-      b.onLoad({ filter: /@electric-sql[\\/]pglite[\\/]dist[\\/].*\.js$/ }, async (a) => ({
-        contents: (await readFile(a.path, 'utf8')).replace(/\bimport\((?=["'](?!\.))/g, '__sgpImport('), loader: 'js',
-      }));
-    },
-  }],
+  banner: { js: "const __sgpUrl = require('node:url').pathToFileURL(__filename).href;" },
   logLevel: 'warning',
 });
 
 console.log('3/4 Preparando os recursos embutidos…');
-const pglite = join(backend, 'node_modules/@electric-sql/pglite/dist');
 const assets = {
   'schema.sql': join(backend, 'src/db/schema.sql'),
   'carga-planilha.json': join(backend, 'src/db/carga-planilha.json'),
-  'pglite.wasm': join(pglite, 'pglite.wasm'),
-  'pglite.data': join(pglite, 'pglite.data'),
+  'schema-sqlite.sql': join(backend, 'src/db/schema-sqlite.sql'),
 };
 const telas = join(raiz, 'frontend/dist');
 const andar = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? andar(join(d, f)) : [join(d, f)]));
