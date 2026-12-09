@@ -75,6 +75,30 @@ A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias 
 - Depois disso, o administrador pode importar novas planilhas CSV pelo botão **Importar planilha**, em Processos; um processo que já existe (mesmo número) é atualizado.
 - Colunas aceitas: numeroProcesso, vigencia (data final), objeto, responsavel, fiscal, valorProcesso, valor_secretaria, valor_fundo, empenho, servico, material, permanente. Os valores podem vir como "R$ 1.234,56" e as datas como dd/mm/aaaa.
 
+## Perfis e acesso aos processos
+
+| Perfil | O que pode fazer |
+|---|---|
+| **Administrador** | Tudo, em todos os processos: usuários, unidades gestoras, configurações, importação e exclusões. |
+| **Gestor** | Cadastra processos (fica como gestor deles) e, nos processos em que é gestor, edita os dados, escolhe o fiscal, lança notas, registra o andamento e arquiva/desarquiva. |
+| **Fiscal** | Só nos processos em que é fiscal: lança e corrige notas, vê saldos (geral, por natureza e por UG) e o andamento, e registra observações. Não cadastra nem edita processos. |
+
+Cada um só vê, no painel, em Processos e em Notas, os processos em que é gestor ou fiscal. Uma pessoa pode ser gestora de um processo e fiscal de outro.
+Processos da planilha são ligados sozinhos ao usuário cujo nome é igual ao do responsável (gestor) ou do fiscal.
+
+## Unidades gestoras que pagam cada processo
+
+Nem toda unidade gestora paga processos: em **Unidades gestoras**, o administrador marca ou desmarca "Faz pagamento de processos".
+No cadastro do processo, o gestor marca quais UGs pagam aquele processo e quanto cabe a cada uma (com uma só UG, ela fica com o valor todo).
+Cada nota fiscal só pode ser lançada para uma UG do processo e abate do saldo dela. Uma UG que já pagou notas não pode ser retirada do processo nem ficar abaixo do que pagou.
+Processos antigos ganharam as UGs pela divisão Secretaria (770100) / Fundo (207200) da planilha; os que não tinham essa divisão ficam sem UG até o gestor escolher em Editar.
+
+## Status e arquivamento
+
+O gestor ou o administrador define o status do processo: **Em andamento**, **Em renovação**, **Concluído** ou **Cancelado** (o cancelamento exige motivo).
+Concluído e cancelado arquivam o processo: ele sai das listas e do painel, não aceita notas nem edições e fica em Processos › Arquivados. Voltar para em andamento ou em renovação desarquiva.
+Cada processo tem um **andamento**: cadastro, alterações, notas e arquivamento entram sozinhos, e quem acompanha pode registrar anotações.
+
 ## Regras de negócio
 
 - Nota fiscal não pode exceder o saldo do processo nem o saldo da natureza (quando a natureza tem valor distribuído).

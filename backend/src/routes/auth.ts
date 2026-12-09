@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { autenticar, gerarToken, somenteAdmin } from '../middleware/auth.js';
 import { ErroHttp } from '../middleware/erros.js';
+import { vincularPorNome } from '../acesso.js';
 
 export const auth = Router();
 
@@ -43,11 +44,21 @@ const novoUsuario = z.object({
   nome: z.string().trim().min(3, 'Nome deve ter ao menos 3 letras.'),
   email: z.string().email('Informe um e-mail válido.'),
   senha: z.string().min(6, 'A senha deve ter ao menos 6 caracteres.'),
-  perfil: z.enum(['admin', 'usuario']).default('usuario'),
+  perfil: z.enum(['admin', 'gestor', 'fiscal']).default('gestor'),
 });
 
 auth.get('/usuarios', autenticar, somenteAdmin, async (_req, res) => {
-  const { rows } = await pool.query('SELECT id, nome, email, perfil, ativo, criado_em FROM usuarios ORDER BY nome');
+  const { rows } = await pool.query(`SELECT u.id, u.nome, u.email, u.perfil, u.ativo, u.criado_em,
+      (SELECT COUNT(*) FROM processos p WHERE p.gestor_id = u.id AND p.arquivado_em IS NULL)::int AS qtd_gestor,
+      (SELECT COUNT(*) FROM processos p WHERE p.fiscal_id = u.id AND p.arquivado_em IS NULL)::int AS qtd_fiscal
+    FROM usuarios u ORDER BY u.nome`);
+  res.json(rows);
+});
+
+/** Pessoas ativas para escolher gestor e fiscal no processo (administrador e gestores). */
+auth.get('/pessoas', autenticar, async (req, res) => {
+  if (req.usuario!.perfil === 'fiscal') throw new ErroHttp(403, 'Sem permissão.');
+  const { rows } = await pool.query('SELECT id, nome, perfil FROM usuarios WHERE ativo ORDER BY nome');
   res.json(rows);
 });
 
@@ -58,13 +69,14 @@ auth.post('/usuarios', autenticar, somenteAdmin, async (req, res) => {
      RETURNING id, nome, email, perfil, ativo, criado_em`,
     [d.nome, d.email, await bcrypt.hash(d.senha, 10), d.perfil],
   );
+  await vincularPorNome();
   res.status(201).json(rows[0]);
 });
 
 const edicaoUsuario = z.object({
   nome: z.string().trim().min(3, 'Nome deve ter ao menos 3 letras.'),
   email: z.string().email('Informe um e-mail válido.'),
-  perfil: z.enum(['admin', 'usuario']),
+  perfil: z.enum(['admin', 'gestor', 'fiscal']),
   ativo: z.boolean(),
 }).partial();
 
@@ -74,8 +86,8 @@ auth.put('/usuarios/:id', autenticar, somenteAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const proprio = id === req.usuario!.id;
   if (proprio && d.ativo === false) throw new ErroHttp(400, 'Você não pode desativar o próprio acesso.');
-  if (proprio && d.perfil === 'usuario') throw new ErroHttp(400, 'Você não pode retirar o próprio perfil de administrador.');
-  if (d.perfil === 'usuario' || d.ativo === false) {
+  if (proprio && d.perfil && d.perfil !== 'admin') throw new ErroHttp(400, 'Você não pode retirar o próprio perfil de administrador.');
+  if ((d.perfil && d.perfil !== 'admin') || d.ativo === false) {
     const outros = await pool.query(
       `SELECT COUNT(*)::int AS n FROM usuarios WHERE perfil = 'admin' AND ativo AND id <> $1`, [id]);
     const alvo = await pool.query('SELECT perfil FROM usuarios WHERE id = $1', [id]);
@@ -89,6 +101,9 @@ auth.put('/usuarios/:id', autenticar, somenteAdmin, async (req, res) => {
     `UPDATE usuarios SET ${sets.join(', ')} WHERE id = $${campos.length + 1}
      RETURNING id, nome, email, perfil, ativo, criado_em`, [...campos.map(([, v]) => v), id]);
   if (!rows[0]) throw new ErroHttp(404, 'Usuário não encontrado.');
+  // quem passa a fiscal deixa de ser gestor dos processos (o administrador escolhe outro gestor)
+  if (d.perfil === 'fiscal') await pool.query('UPDATE processos SET gestor_id = NULL WHERE gestor_id = $1', [id]);
+  await vincularPorNome();
   res.json(rows[0]);
 });
 

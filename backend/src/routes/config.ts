@@ -7,7 +7,7 @@ export const config = Router();
 
 export const FONTES = ['Public Sans', 'Inter', 'Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'IBM Plex Sans', 'Merriweather Sans'] as const;
 export const SECOES_PAINEL = ['indicadores', 'renovacao', 'pagamentos', 'execucao'] as const;
-export const SECOES_PROCESSO = ['vigencia', 'valores', 'dados', 'grafico', 'notas'] as const;
+export const SECOES_PROCESSO = ['vigencia', 'valores', 'dados', 'grafico', 'notas', 'andamento'] as const;
 
 /** Garante que a ordem contém exatamente as seções conhecidas, sem repetir. */
 const ordem = <T extends readonly string[]>(todas: T) =>
@@ -49,7 +49,13 @@ export const PADRAO: Layout = {
 async function ler(): Promise<Layout> {
   const { rows } = await pool.query(`SELECT valor FROM configuracoes WHERE chave = 'layout'`);
   if (!rows[0]) return PADRAO;
-  const r = esquema.safeParse({ ...PADRAO, ...rows[0].valor });
+  // seções criadas depois de o administrador salvar a ordem entram no fim, sem perder a configuração dele
+  const salvo = { ...PADRAO, ...rows[0].valor };
+  for (const [chave, todas] of [['ordem_processo', SECOES_PROCESSO], ['ordem_painel', SECOES_PAINEL]] as const) {
+    const lista = (Array.isArray(salvo[chave]) ? salvo[chave] : []).filter((x: string) => (todas as readonly string[]).includes(x));
+    salvo[chave] = [...new Set([...lista, ...todas])];
+  }
+  const r = esquema.safeParse(salvo);
   return r.success ? r.data : PADRAO;
 }
 

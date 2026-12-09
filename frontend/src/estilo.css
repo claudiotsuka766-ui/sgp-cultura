@@ -346,3 +346,37 @@ input[type=range] { accent-color: var(--btn); padding: 0; border: 0; min-height:
 .marca-pendencia { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; background: var(--ambar-claro); color: var(--tinta); border: 1px solid var(--ambar); cursor: help; white-space: nowrap; }
 .filtros .check, .check { display: inline-flex; flex-direction: row; align-items: center; gap: .45rem; white-space: nowrap; font-weight: 600; }
 .check input[type="checkbox"] { width: 1.1rem; height: 1.1rem; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--petroleo, currentColor); }
+
+/* Processos arquivados, papel do usuário no processo e andamento */
+.selo--arquivado { background: var(--trilho); color: var(--tinta-2); }
+.faixa--arquivado { background: var(--trilho); border-color: var(--tinta-2); color: var(--tinta); }
+.papel { display: inline-block; margin: .2rem .35rem 0 0; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; border: 1px solid var(--linha); color: var(--tinta-2); }
+.papel--gestor { border-color: var(--petroleo); color: var(--petroleo); }
+.arquivar h2 { margin-top: 0; }
+.arquivar .faixa { margin: 0; }
+.andamentos { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--linha); display: grid; gap: .9rem; }
+.andamento { position: relative; }
+.andamento::before { content: ''; position: absolute; left: calc(-1rem - 6px); top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--petroleo); }
+.andamento--sistema::before { background: var(--papel); border: 2px solid var(--tinta-2); width: 6px; height: 6px; }
+.andamento time { font-size: .8125rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.andamento p { margin: .1rem 0; overflow-wrap: anywhere; }
+.andamento small { color: var(--tinta-2); }
+.dica { margin: 0 0 1rem; font-size: .875rem; color: var(--tinta-2); }
+.selo--em_andamento { background: var(--verde-claro); color: var(--petroleo-escuro); }
+.selo--em_renovacao { background: var(--ambar-claro); color: #7a4f0f; }
+.selo--concluido, .selo--cancelado { background: var(--trilho); color: var(--tinta-2); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .selo--em_andamento { color: #8fd8c6; }
+  :root:not([data-theme="light"]) .selo--em_renovacao { color: #e8c27e; }
+}
+:root[data-theme="dark"] .selo--em_andamento { color: #8fd8c6; }
+:root[data-theme="dark"] .selo--em_renovacao { color: #e8c27e; }
+.selo { white-space: nowrap; }
+/* Escolha das unidades gestoras que pagam o processo */
+.ugs-escolha { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.ugs-escolha li { border: 1px solid var(--linha); border-radius: var(--raio); padding: .7rem .9rem; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; justify-content: space-between; }
+.ugs-escolha li.marcada { border-color: var(--petroleo); background: var(--hover-linha); }
+.ugs-escolha .opcao { display: flex; gap: .6rem; align-items: center; font-weight: 400; }
+.ugs-escolha .opcao input { width: auto; min-height: 0; }
+.ugs-escolha small { color: var(--tinta-2); }
+.ugs-escolha__valor { flex: 0 1 18rem; }

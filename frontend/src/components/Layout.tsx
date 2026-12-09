@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useLayout } from '../aparencia';
+import { PERFIL } from '../formato';
 
 export function Layout() {
   const { usuario, sair } = useAuth();
@@ -17,13 +18,13 @@ export function Layout() {
           <NavLink to="/" end>Painel</NavLink>
           <NavLink to="/processos">Processos</NavLink>
           <NavLink to="/notas">Notas fiscais</NavLink>
-          <NavLink to="/unidades">Unidades gestoras</NavLink>
+          {usuario?.perfil !== 'fiscal' && <NavLink to="/unidades">Unidades gestoras</NavLink>}
           {admin && <NavLink to="/usuarios">Usuários</NavLink>}
           {admin && <NavLink to="/configuracoes">Configurações</NavLink>}
           <NavLink to="/conta">Minha conta</NavLink>
         </nav>
         <div className="quem">
-          <span>{usuario?.nome}{admin && <small className="perfil"> · administrador</small>}</span>
+          <span>{usuario?.nome}{usuario && <small className="perfil"> · {PERFIL[usuario.perfil].toLowerCase()}</small>}</span>
           <button className="link" onClick={sair}>Sair</button>
         </div>
       </aside>

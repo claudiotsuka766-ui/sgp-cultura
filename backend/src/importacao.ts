@@ -62,7 +62,7 @@ export function dataIso(v: string): string | null {
 }
 
 export interface ResultadoImportacao {
-  inseridos: number; atualizados: number;
+  inseridos: number; atualizados: number; numeros: string[];
   erros: { linha: number; processo: string; motivo: string }[];
 }
 
@@ -74,7 +74,7 @@ export async function importarProcessos(texto: string): Promise<ResultadoImporta
   for (const obrig of ['numero_processo', 'vigencia_fim', 'objeto', 'responsavel', 'valor_processo'])
     if (!mapa.includes(obrig)) throw new Error(`Coluna obrigatória ausente: ${obrig}.`);
 
-  const r: ResultadoImportacao = { inseridos: 0, atualizados: 0, erros: [] };
+  const r: ResultadoImportacao = { inseridos: 0, atualizados: 0, numeros: [], erros: [] };
   for (const [i, cols] of linhas.entries()) {
     const linha = i + 2;
     const bruto: Record<string, string> = {};
@@ -109,6 +109,7 @@ export async function importarProcessos(texto: string): Promise<ResultadoImporta
         [p.numero_processo, p.vigencia_inicio ?? null, p.vigencia_fim, p.objeto, p.responsavel, p.fiscal ?? null,
           p.valor_processo, p.valor_secretaria, p.valor_fundo, p.empenho ?? null, p.servico, p.material, p.permanente]);
       if (res.inserido) r.inseridos++; else r.atualizados++;
+      r.numeros.push(p.numero_processo);
     } catch (e) {
       r.erros.push({ linha, processo, motivo: (e as Error).message });
     }

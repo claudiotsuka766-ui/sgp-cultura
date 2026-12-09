@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { pool } from '../db/pool.js';
 import { segredoLogin } from '../recursos.js';
 
-export interface Usuario { id: number; nome: string; email: string; perfil: 'admin' | 'usuario' }
+export interface Usuario { id: number; nome: string; email: string; perfil: 'admin' | 'gestor' | 'fiscal' }
 declare global { namespace Express { interface Request { usuario?: Usuario } } }
 
 let chave: string | null = null;
@@ -30,5 +30,10 @@ export async function autenticar(req: Request, res: Response, next: NextFunction
 
 export function somenteAdmin(req: Request, res: Response, next: NextFunction) {
   if (req.usuario?.perfil !== 'admin') return res.status(403).json({ erro: 'Apenas administradores podem fazer isso.' });
+  next();
+}
+
+export function podeCadastrarProcesso(req: Request, res: Response, next: NextFunction) {
+  if (req.usuario?.perfil === 'fiscal') return res.status(403).json({ erro: 'O perfil fiscal não cadastra processos. Fale com o gestor ou o administrador.' });
   next();
 }

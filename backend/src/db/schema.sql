@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   nome        TEXT NOT NULL,
   email       TEXT NOT NULL UNIQUE,
   senha_hash  TEXT NOT NULL,
-  perfil      TEXT NOT NULL DEFAULT 'usuario' CHECK (perfil IN ('admin','usuario')),
+  perfil      TEXT NOT NULL DEFAULT 'gestor' CHECK (perfil IN ('admin','gestor','fiscal')),
   ativo       BOOLEAN NOT NULL DEFAULT TRUE,
   criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -60,26 +60,87 @@ ALTER TABLE processos ADD COLUMN IF NOT EXISTS pendencias JSONB NOT NULL DEFAULT
 ALTER TABLE notas_fiscais ADD COLUMN IF NOT EXISTS pendencias JSONB NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE unidades_gestoras ADD COLUMN IF NOT EXISTS pendencias JSONB NOT NULL DEFAULT '[]'::jsonb;
 
--- Saldo e alerta de renovação (3 meses antes do fim da vigência)
+-- Perfis: administrador, gestor (cadastra e administra os próprios processos) e fiscal (lança notas onde é fiscal).
+-- O antigo perfil "usuario" vira "gestor".
+ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS usuarios_perfil_check;
+UPDATE usuarios SET perfil = 'gestor' WHERE perfil NOT IN ('admin','gestor','fiscal');
+ALTER TABLE usuarios ALTER COLUMN perfil SET DEFAULT 'gestor';
+ALTER TABLE usuarios ADD CONSTRAINT usuarios_perfil_check CHECK (perfil IN ('admin','gestor','fiscal'));
+
+-- Quem é o gestor e o fiscal de cada processo (usuários do sistema) e arquivamento de processos finalizados
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS gestor_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS fiscal_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS arquivado_em TIMESTAMPTZ;
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS arquivado_por INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS motivo_arquivamento TEXT;
+-- Status do processo: em andamento, em renovação, concluído ou cancelado (concluído e cancelado = arquivado)
+ALTER TABLE processos ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'em_andamento';
+ALTER TABLE processos DROP CONSTRAINT IF EXISTS processos_status_check;
+UPDATE processos SET status = 'concluido' WHERE arquivado_em IS NOT NULL AND status NOT IN ('concluido','cancelado');
+UPDATE processos SET status = 'em_andamento' WHERE arquivado_em IS NULL AND status NOT IN ('em_andamento','em_renovacao');
+ALTER TABLE processos ADD CONSTRAINT processos_status_check CHECK (
+  status IN ('em_andamento','em_renovacao','concluido','cancelado')
+  AND ((status IN ('concluido','cancelado')) = (arquivado_em IS NOT NULL)));
+CREATE INDEX IF NOT EXISTS idx_processos_gestor ON processos(gestor_id);
+CREATE INDEX IF NOT EXISTS idx_processos_fiscal ON processos(fiscal_id);
+
+-- Unidades gestoras pagadoras. Nem toda UG paga processos (paga_processos), e cada processo escolhe
+-- quais UGs o pagam e quanto cabe a cada uma (processo_ugs). Cada nota indica a UG que paga e abate do valor dela.
+ALTER TABLE unidades_gestoras ADD COLUMN IF NOT EXISTS paga_processos BOOLEAN NOT NULL DEFAULT TRUE;
+-- "fonte" e notas_fiscais.fonte: modelo antigo (só Secretaria e Fundo), mantidos para converter bancos antigos
+ALTER TABLE unidades_gestoras ADD COLUMN IF NOT EXISTS fonte TEXT CHECK (fonte IN ('secretaria','fundo'));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ug_fonte ON unidades_gestoras(fonte) WHERE fonte IS NOT NULL;
+ALTER TABLE notas_fiscais ADD COLUMN IF NOT EXISTS fonte TEXT CHECK (fonte IN ('secretaria','fundo'));
+ALTER TABLE notas_fiscais ADD COLUMN IF NOT EXISTS lancado_por INTEGER REFERENCES usuarios(id) ON DELETE SET NULL;
+ALTER TABLE notas_fiscais ADD COLUMN IF NOT EXISTS unidade_gestora_id INTEGER REFERENCES unidades_gestoras(id) ON DELETE RESTRICT;
+CREATE INDEX IF NOT EXISTS idx_notas_ug ON notas_fiscais(unidade_gestora_id);
+
+CREATE TABLE IF NOT EXISTS processo_ugs (
+  processo_id         INTEGER NOT NULL REFERENCES processos(id) ON DELETE CASCADE,
+  unidade_gestora_id  INTEGER NOT NULL REFERENCES unidades_gestoras(id) ON DELETE RESTRICT,
+  valor               NUMERIC(15,2) NOT NULL DEFAULT 0 CHECK (valor >= 0),
+  PRIMARY KEY (processo_id, unidade_gestora_id)
+);
+CREATE INDEX IF NOT EXISTS idx_processo_ugs_ug ON processo_ugs(unidade_gestora_id);
+
+-- Andamento do processo: registros automáticos (cadastro, notas, arquivamento) e anotações de quem acompanha
+CREATE TABLE IF NOT EXISTS andamentos (
+  id           SERIAL PRIMARY KEY,
+  processo_id  INTEGER NOT NULL REFERENCES processos(id) ON DELETE CASCADE,
+  usuario_id   INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  tipo         TEXT NOT NULL DEFAULT 'registro' CHECK (tipo IN ('registro','sistema')),
+  texto        TEXT NOT NULL,
+  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_andamentos_processo ON andamentos(processo_id, criado_em DESC);
+
+-- Saldo (geral, por natureza e por unidade gestora), alerta de renovação (3 meses antes do fim) e arquivamento
 DROP VIEW IF EXISTS vw_processos;
 CREATE VIEW vw_processos AS
 SELECT p.*,
-  ug.codigo AS ug_codigo,
-  ug.nome   AS ug_nome,
+  g.nome    AS gestor_nome,
+  f.nome    AS fiscal_nome,
+  a.nome    AS arquivado_por_nome,
   COALESCE(n.total_pago, 0)                         AS total_pago,
   p.valor_processo - COALESCE(n.total_pago, 0)      AS saldo,
   p.servico    - COALESCE(n.pago_servico, 0)        AS saldo_servico,
   p.material   - COALESCE(n.pago_material, 0)       AS saldo_material,
   p.permanente - COALESCE(n.pago_permanente, 0)     AS saldo_permanente,
   COALESCE(n.qtd_notas, 0)                          AS qtd_notas,
+  COALESCE(u.ugs, '[]'::json)                       AS ugs,
+  COALESCE(u.valor_ugs, 0)                          AS valor_ugs,
   (p.vigencia_fim - CURRENT_DATE)                   AS dias_restantes,
+  (p.arquivado_em IS NOT NULL)                      AS arquivado,
   CASE
+    WHEN p.arquivado_em IS NOT NULL THEN 'arquivado'
     WHEN p.vigencia_fim < CURRENT_DATE THEN 'vencido'
     WHEN p.vigencia_fim <= (CURRENT_DATE + INTERVAL '3 months')::date THEN 'renovar'
     ELSE 'vigente'
   END AS situacao
 FROM processos p
-LEFT JOIN unidades_gestoras ug ON ug.id = p.unidade_gestora_id
+LEFT JOIN usuarios g ON g.id = p.gestor_id
+LEFT JOIN usuarios f ON f.id = p.fiscal_id
+LEFT JOIN usuarios a ON a.id = p.arquivado_por
 LEFT JOIN (
   SELECT processo_id,
     SUM(valor_nota) AS total_pago,
@@ -88,7 +149,19 @@ LEFT JOIN (
     SUM(valor_nota) FILTER (WHERE tipo_natureza = 'permanente') AS pago_permanente,
     COUNT(*) AS qtd_notas
   FROM notas_fiscais GROUP BY processo_id
-) n ON n.processo_id = p.id;
+) n ON n.processo_id = p.id
+-- UGs que pagam o processo, com valor, pago e saldo de cada uma
+LEFT JOIN (
+  SELECT pu.processo_id, SUM(pu.valor) AS valor_ugs,
+    json_agg(json_build_object(
+      'id', ug.id, 'codigo', ug.codigo, 'nome', ug.nome, 'valor', pu.valor,
+      'pago', COALESCE(pg.pago, 0), 'saldo', pu.valor - COALESCE(pg.pago, 0)) ORDER BY ug.codigo) AS ugs
+  FROM processo_ugs pu
+  JOIN unidades_gestoras ug ON ug.id = pu.unidade_gestora_id
+  LEFT JOIN (SELECT processo_id, unidade_gestora_id, SUM(valor_nota) AS pago FROM notas_fiscais GROUP BY 1, 2) pg
+    ON pg.processo_id = pu.processo_id AND pg.unidade_gestora_id = pu.unidade_gestora_id
+  GROUP BY pu.processo_id
+) u ON u.processo_id = p.id;
 
 -- Preferências pessoais de aparência (tema e cores escolhidas pelo usuário)
 ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS preferencias JSONB NOT NULL DEFAULT '{}'::jsonb;

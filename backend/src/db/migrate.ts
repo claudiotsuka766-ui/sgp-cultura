@@ -44,6 +44,10 @@ export async function migrate() {
     await pool.query(`INSERT INTO configuracoes (chave, valor) VALUES ('carga_planilha_xlsx', $1) ON CONFLICT (chave) DO NOTHING`, [JSON.stringify(r)]);
     console.log(`Carga da planilha: ${r.processos} processos (${r.processos_provisorios.length} provisórios), ${r.notas} notas, ${r.unidades} unidades gestoras; ${r.pendencias.length} registros com pendência.`);
   }
+
+  // UG de cada nota antiga, fonte das duas UGs e ligação de processos a usuários pelo nome
+  const { ajustarDados } = await import('../acesso.js');
+  await ajustarDados();
 }
 
 const direto = (() => { try { return process.argv[1] === fileURLToPath(import.meta.url); } catch { return false; } })();

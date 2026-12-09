@@ -9,7 +9,7 @@ const NOMES_PAINEL: Record<SecaoPainel, string> = {
 };
 const NOMES_PROCESSO: Record<SecaoProcesso, string> = {
   vigencia: 'Régua da vigência', valores: 'Valores e saldo', dados: 'Responsável, fiscal, empenho e naturezas',
-  grafico: 'Gráfico de pagamentos', notas: 'Notas fiscais',
+  grafico: 'Gráfico de pagamentos', notas: 'Notas fiscais', andamento: 'Andamento do processo',
 };
 const PESOS = [[600, 'Seminegrito'], [700, 'Negrito'], [800, 'Extranegrito']] as const;
 
