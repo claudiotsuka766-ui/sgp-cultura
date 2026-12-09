@@ -58,14 +58,16 @@ Login inicial: `admin@cultura.gov.br` / `admin123` (definido no `.env`). **Troqu
 
 | Tabela | Campos principais |
 |---|---|
-| `processos` | número do processo, vigência (início/fim), objeto, responsável, fiscal, valor do processo, valor da secretaria, valor do fundo, empenho, serviço, material, permanente, unidade gestora |
-| `notas_fiscais` | nº nota fiscal, valor nota, mês competência, mês referência, processo, tipo de natureza |
-| `unidades_gestoras` | unidade gestora (código), nome UG, valor |
-| `usuarios` | nome, e-mail, senha (bcrypt), perfil (admin/usuário), ativo, preferências de aparência |
+| `processos` | número do processo, vigência (início/fim), objeto, responsável, fiscal, gestor e fiscal (usuários), valor do processo, empenho, serviço, material, permanente, status, arquivamento |
+| `processo_ugs` | unidades gestoras que pagam o processo e o valor que cabe a cada uma |
+| `notas_fiscais` | nº nota fiscal, valor nota, mês competência, mês referência, processo, tipo de natureza, unidade gestora que paga, quem lançou |
+| `unidades_gestoras` | unidade gestora (código), nome UG, valor, faz pagamento de processos |
+| `andamentos` | andamento do processo: registros automáticos e anotações |
+| `usuarios` | nome, e-mail, senha (bcrypt), perfil (administrador/gestor/fiscal), ativo, preferências de aparência |
 | `configuracoes` | configurações gerais do administrador (textos, fonte, ordem das seções) |
 
-A view `vw_processos` calcula total pago, saldo geral, saldo por natureza, dias restantes e a situação:
-`vigente`, `renovar` (fim da vigência em até 3 meses) ou `vencido`.
+A view `vw_processos` calcula total pago, saldo geral, saldo por natureza e por unidade gestora, dias restantes e a situação:
+`vigente`, `renovar` (fim da vigência em até 3 meses), `vencido` ou `arquivado` (status concluído ou cancelado).
 
 ## Carga de processos
 
@@ -110,8 +112,8 @@ Cada processo tem um **andamento**: cadastro, alterações, notas e arquivamento
 
 | Quem | O que pode fazer |
 |---|---|
-| **Administrador (gerente)** | Tudo o que o usuário faz, e ainda: criar usuários; corrigir nome, e-mail, perfil e acesso de qualquer um; redefinir a senha de qualquer usuário; excluir processos, notas e unidades gestoras; em **Configurações**, mudar os textos do sistema e do login, a fonte, o tamanho do texto, o peso e a caixa dos títulos, e a ordem (e visibilidade) das seções do painel e da página do processo. Vale para todos. |
-| **Usuário** | Cadastrar e editar processos, notas e unidades gestoras; em **Minha conta**, escolher o tema (claro, escuro ou do sistema) e as cores do layout (principal, barra lateral e fundo), que valem só para ele, e trocar a própria senha. |
+| **Administrador (gerente)** | Tudo o que gestor e fiscal fazem, em todos os processos, e ainda: criar usuários; corrigir nome, e-mail, perfil e acesso de qualquer um; redefinir a senha de qualquer usuário; cadastrar unidades gestoras; importar planilhas; excluir processos, notas e unidades gestoras; em **Configurações**, mudar os textos do sistema e do login, a fonte, o tamanho do texto, o peso e a caixa dos títulos, e a ordem (e visibilidade) das seções do painel e da página do processo. Vale para todos. |
+| **Gestor e fiscal** | O que o perfil permite nos processos que acompanham (veja "Perfis e acesso aos processos"); em **Minha conta**, escolher o tema (claro, escuro ou do sistema) e as cores do layout (principal, barra lateral e fundo), que valem só para ele, e trocar a própria senha. |
 
 As cores escolhidas são ajustadas automaticamente para manter o texto legível (contraste mínimo de 4,5:1).
 
@@ -122,15 +124,19 @@ As cores escolhidas são ajustadas automaticamente para manter o texto legível 
 | POST | `/auth/login` | entrar |
 | GET | `/auth/me` | usuário atual |
 | GET/POST | `/auth/usuarios` | listar / criar usuário (admin) |
+| GET | `/auth/pessoas` | usuários ativos para escolher gestor e fiscal (admin e gestor) |
 | POST | `/auth/senha` | trocar a própria senha |
 | PUT | `/auth/preferencias` | tema e cores do próprio usuário |
 | PUT | `/auth/usuarios/:id` | corrigir nome, e-mail, perfil e acesso (admin) |
 | POST | `/auth/usuarios/:id/senha` | redefinir a senha de um usuário (admin) |
 | GET | `/config` | textos, fonte e ordem das seções (público) |
 | PUT/DELETE | `/config` | salvar / restaurar padrão (admin) |
-| GET/POST | `/processos` | listar (`?busca=&situacao=`) / criar |
-| GET/PUT/DELETE | `/processos/:id` | detalhe com notas / editar / excluir |
-| GET/POST | `/notas` | listar (`?processo_id=&mes_competencia=`) / lançar |
+| GET/POST | `/processos` | listar (`?busca=&situacao=&status=&pendencias=`) / criar (admin e gestor) |
+| GET/PUT/DELETE | `/processos/:id` | detalhe com notas, UGs e andamento / editar (admin e gestor) / excluir (admin) |
+| PUT | `/processos/:id/status` | mudar o status; concluído e cancelado arquivam (admin e gestor) |
+| POST | `/processos/:id/andamentos` | registrar andamento |
+| POST | `/processos/importar` | importar planilha CSV (admin) |
+| GET/POST | `/notas` | listar (`?processo_id=&mes_competencia=&unidade=`) / lançar |
 | PUT/DELETE | `/notas/:id` | editar / excluir |
-| GET/POST | `/unidades` · PUT/DELETE `/unidades/:id` | unidades gestoras |
-| GET | `/painel` | resumo, processos a renovar e pagamentos por mês |
+| GET/POST | `/unidades` · PUT/DELETE `/unidades/:id` | unidades gestoras (alterações só admin) |
+| GET | `/painel` | resumo, saldo por UG, processos a renovar e pagamentos por mês (só os processos que o usuário acompanha) |
