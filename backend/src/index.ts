@@ -14,7 +14,7 @@ import { notas } from './routes/notas.js';
 import { unidades } from './routes/unidades.js';
 import { painel } from './routes/painel.js';
 import { config } from './routes/config.js';
-import { lerTela, noExecutavel, pastaTelas } from './recursos.js';
+import { lerTela, noExecutavel, pastaTelas, registrarErro } from './recursos.js';
 
 const app = express();
 app.use(cors());
@@ -22,8 +22,12 @@ app.use(express.json());
 
 // A API só responde depois que o banco estiver pronto
 let liberar!: () => void;
+let falhaInicio: string | null = null;
 const pronto = new Promise<void>((r) => { liberar = r; });
-app.use('/api', (_req, _res, next) => { pronto.then(() => next()); });
+app.use('/api', (_req, res, next) => {
+  if (falhaInicio) return res.status(503).json({ erro: `O banco de dados não iniciou: ${falhaInicio}` });
+  pronto.then(() => (falhaInicio ? res.status(503).json({ erro: `O banco de dados não iniciou: ${falhaInicio}` }) : next()));
+});
 
 app.use('/api/auth', auth);
 app.use('/api/processos', autenticar, processos);
@@ -75,8 +79,12 @@ servidor.listen(porta, () => {
       abrirNavegador();
     })
     .catch((e) => {
-      console.error('Não foi possível iniciar o sistema:', e);
-      if (noExecutavel) setTimeout(() => process.exit(1), 60000);
-      else process.exit(1);
+      console.error('Não foi possível iniciar o sistema:');
+      registrarErro(e);
+      if (!noExecutavel) process.exit(1);
+      // No programa único, fica aberto para mostrar o motivo no navegador e na janela.
+      falhaInicio = e?.message ?? String(e);
+      liberar();
+      abrirNavegador();
     });
 });

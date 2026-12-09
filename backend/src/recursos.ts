@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -59,4 +59,13 @@ export function segredoLogin(): string {
   const arq = join(pastaDados(), 'segredo.txt');
   if (!existsSync(arq)) writeFileSync(arq, randomBytes(32).toString('hex'));
   return readFileSync(arq, 'utf8').trim();
+}
+
+/** Mostra o erro na janela e guarda em dados/erros.log, para quem for investigar depois. */
+export function registrarErro(err: unknown) {
+  console.error(err);
+  try {
+    const txt = err instanceof Error ? (err.stack ?? err.message) : String(err);
+    appendFileSync(join(pastaDados(), 'erros.log'), `[${new Date().toLocaleString('pt-BR')}] ${txt}\n\n`);
+  } catch { /* sem como gravar */ }
 }
